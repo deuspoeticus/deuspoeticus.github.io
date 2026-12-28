@@ -18,7 +18,7 @@
 
 - title: "credits"
   items:
-    - label: "typography: <a href='https://unifoundry.com/unifont/index.html'>GNU Unifont</a> by Unifoundry"
+    - label: "typography: <a href='https://uncut.wtf/sans-serif/uncut-sans.html' target='_blank'>Uncut Sans</a> by Kasper Nordkvist"
       link: null
     - label: "framework: <a href='https://jekyllrb.com' target='_blank'>Jekyll</a> on GitHub Pages"
       link: null
