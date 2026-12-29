@@ -30,57 +30,32 @@ if (portfolioItems.length > 0 && previewContainer) {
 
     const OFFSET_X = 20;
     const OFFSET_Y = 20;
+    // Keep the preview beside the cursor, flipped to the side where it fits.
+    const placePreview = (e) => {
+        const { offsetWidth, offsetHeight, style } = previewContainer;
+        const flipX = e.clientX + offsetWidth + OFFSET_X > window.innerWidth;
+        const flipY = e.clientY + offsetHeight + OFFSET_Y > window.innerHeight;
+        style.left = e.clientX + "px";
+        style.top = e.clientY + "px";
+        style.setProperty(
+            "--p-x",
+            flipX ? `calc(-100% - ${OFFSET_X}px)` : `${OFFSET_X}px`,
+        );
+        style.setProperty(
+            "--p-y",
+            flipY ? `calc(-100% - ${OFFSET_Y}px)` : `${OFFSET_Y}px`,
+        );
+    };
     document.addEventListener("mousemove", (e) => {
-        if (previewContainer.classList.contains("visible")) {
-            previewContainer.style.left = e.clientX + "px";
-            previewContainer.style.top = e.clientY + "px";
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-            const previewHeight = previewContainer.offsetHeight;
-            if (e.clientX > viewportWidth * 0.8) {
-                previewContainer.style.setProperty(
-                    "--p-x",
-                    `calc(-100% - ${OFFSET_X}px)`,
-                );
-            } else {
-                previewContainer.style.setProperty("--p-x", `${OFFSET_X}px`);
-            }
-            if (e.clientY + previewHeight + OFFSET_Y > viewportHeight) {
-                previewContainer.style.setProperty(
-                    "--p-y",
-                    `calc(-100% - ${OFFSET_Y}px)`,
-                );
-            } else {
-                previewContainer.style.setProperty("--p-y", `${OFFSET_Y}px`);
-            }
-        }
+        if (previewContainer.classList.contains("visible")) placePreview(e);
     });
     portfolioItems.forEach((item) => {
         item.addEventListener("mouseenter", (e) => {
             const screenshot = item.getAttribute("data-screenshot");
             if (screenshot) {
                 if (previewImage) previewImage.src = screenshot;
-                previewContainer.style.left = e.clientX + "px";
-                previewContainer.style.top = e.clientY + "px";
-                const viewportWidth = window.innerWidth;
-                const viewportHeight = window.innerHeight;
-                if (e.clientX > viewportWidth * 0.8) {
-                    previewContainer.style.setProperty(
-                        "--p-x",
-                        `calc(-100% - ${OFFSET_X}px)`,
-                    );
-                } else {
-                    previewContainer.style.setProperty("--p-x", `${OFFSET_X}px`);
-                }
-                if (e.clientY > viewportHeight * 0.7) {
-                    previewContainer.style.setProperty(
-                        "--p-y",
-                        `calc(-100% - ${OFFSET_Y}px)`,
-                    );
-                } else {
-                    previewContainer.style.setProperty("--p-y", `${OFFSET_Y}px`);
-                }
                 previewContainer.classList.add("visible");
+                placePreview(e);
             }
         });
         item.addEventListener("mouseleave", () => {
@@ -91,6 +66,8 @@ if (portfolioItems.length > 0 && previewContainer) {
 
 // --- Horizontal Scrolling Handling ---
 let isScrolling = false;
+let lastInnerScroll = 0;
+const INNER_SCROLL_PAUSE_MS = 250;
 window.addEventListener(
     "wheel",
     (e) => {
@@ -99,6 +76,25 @@ window.addEventListener(
         if (e.target.closest && e.target.closest(".custom-panel")) return;
         const scrollContainer = document.querySelector("main");
         if (!scrollContainer) return;
+        // A section taller than the screen scrolls itself first. At its end, the
+        // rest of that gesture is ignored, so it doesn't jump to the next section.
+        const section = e.target.closest && e.target.closest("section");
+        if (section && !isScrolling && !e.ctrlKey && e.deltaY !== 0) {
+            const room =
+                e.deltaY > 0
+                    ? section.scrollHeight - section.clientHeight - section.scrollTop
+                    : section.scrollTop;
+            const scrollable = getComputedStyle(section).overflowY !== "hidden";
+            if (scrollable && room > 1) {
+                lastInnerScroll = e.timeStamp;
+                return;
+            }
+            if (e.timeStamp - lastInnerScroll < INNER_SCROLL_PAUSE_MS) {
+                lastInnerScroll = e.timeStamp;
+                e.preventDefault();
+                return;
+            }
+        }
         if (Math.abs(e.deltaY) < 10) return;
         e.preventDefault();
         if (isScrolling) return;
