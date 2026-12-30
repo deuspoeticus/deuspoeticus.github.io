@@ -514,8 +514,11 @@ nav a:hover {
 }
 
 #bio .contact-list li {
-  background: #000;
-  color: #fff;
+  /* White inverts whatever is behind it, black leaves it as is: the pill is
+     black on light and white on dark, and flips where the artwork passes. */
+  background: #fff;
+  color: #000;
+  mix-blend-mode: difference;
   text-shadow: none;
   padding: 0.25rem 0.5rem;
   margin-bottom: 0;
@@ -523,11 +526,6 @@ nav a:hover {
   white-space: wrap;
   text-align: center;
   line-height: 1.2;
-}
-
-html.dark-mode #bio .contact-list li {
-  background: #fff;
-  color: #000;
 }
 
 #bio .contact-list li::before {
