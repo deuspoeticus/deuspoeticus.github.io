@@ -1,22 +1,26 @@
 sections:
   - title: interests
     items:
+      - poetry
       - generative art
       - ai/ml
-      - web3
-      - poetry
       - linguistics
       - semiotics
-      - structuralism
+      - web3
+      - game development
       - typography
       - hiphop
-      - table soccer
+      - foosball
   - title: tools
     items:
-      - javascript
+      - js
+      - glsl
       - python
       - p5.js
-      - glsl
+      - three.js
+      - matter.js
+      - strudel
+      - ffmpeg
       - touchdesigner
       - photoshop
       - indesign
