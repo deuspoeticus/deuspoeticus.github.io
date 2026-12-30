@@ -30,9 +30,9 @@ layout: null
         }
     </script>
 
-    <link rel="stylesheet" href="src/css/style.css?v=19">
+    <link rel="stylesheet" href="src/css/style.css?v=20">
     <script src="src/js/canvas-engine.js" defer></script>
-    <script src="src/js/ui-core.js?v=9" defer></script>
+    <script src="src/js/ui-core.js?v=10" defer></script>
 </head>
 
 <body>
@@ -89,42 +89,16 @@ layout: null
                 <h1>VITAE</h1>
             </div>
             <div class="section-content">
-                <div class="vitae-bar">
-                    <p>complete CV available upon request</p>
-                    <div class="vitae-filters" role="group" aria-label="Highlight entries" hidden>
-                        <button type="button" data-kind="" aria-pressed="true">all</button>
-                        {% assign kinds = "translation,engagement,education" | split: "," %}
-                        {% for kind in kinds %}
-                        <button type="button" data-kind="{{ kind }}" aria-pressed="false">{{ kind }}</button>
-                        {% endfor %}
-                    </div>
-                </div>
-                <div class="vitae-log">
-                    {% for item in site.data.vitae %}
-                    <details name="vitae" id="vitae-{{ item.id }}" data-kind="{{ item.kind }}">
-                        <summary class="vitae-row">
-                            <span class="vitae-year">{{ item.year }}</span>
-                            <span class="vitae-verb">{{ item.verb }}</span>
-                            <span class="vitae-name">{{ item.name }}</span>
-                            <span class="vitae-place">{{ item.place }}</span>
-                        </summary>
-                        <div class="vitae-detail">
-                            <p class="vitae-head"><span>{{ item.name }}, {{ item.place }}, {{ item.year }}</span> <span>{{ item.langs | escape }}</span></p>
-                            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-                            <p class="vitae-links">
-                                {% for other in site.data.vitae %}
-                                {% if item.related contains other.id or other.related contains item.id %}
-                                <a class="vitae-related" href="#vitae-{{ other.id }}">{{ other.year }} {{ other.name }}</a>
-                                {% endif %}
-                                {% endfor %}
-                                {% for link in item.links %}
-                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">[{{ link.label }}]</a>
-                                {% endfor %}
-                            </p>
-                        </div>
-                    </details>
+                <p>complete CV available upon request</p>
+
+                {% for group in site.data.vitae %}
+                <h2 class="subsection-title">{{ group.title }}</h2>
+                <ul class="contact-list">
+                    {% for item in group.items %}
+                    <li>{{ item.name }}{% if item.details %}<br>{{ item.details }}{% endif %}</li>
                     {% endfor %}
-                </div>
+                </ul>
+                {% endfor %}
             </div>
         </section>
 

@@ -1,103 +1,18 @@
-# The vitae log: one row per entry, shown in this order (newest first).
-#   id           unique, letters and dashes only; used by "related"
-#   kind         translation, engagement or education; used by the filters
-#   year, verb, name, place   the row itself; keep them short
-#   langs        optional, shown in the details, e.g. fr > tr
-#   description  optional, two sentences at most
-#   related      optional list of ids; naming it on one of the two is enough
-#   links        optional list of { label, url }
-- id: msc
-  kind: education
-  year: 2026–28
-  verb: study
-  name: M.Sc. in Cognitive Science
-  place: Sorbonne & Paris Cité
-  description: cog-SUP, Computational Linguistics & AI. Sorbonne Université & Université Paris Cité.
-  related: [ma, ba]
+# Each group is a title and its items, shown in this order as plain text:
+# name on the first line, optional details on the second.
+- title: education
+  items:
+    - name: M.Sc. in Cognitive Science (cog-SUP), Computational Linguistics & AI
+      details: Sorbonne Université & Université Paris Cité, 2026 - 2028
+    - name: M.A. in French Language and Literature
+      details: Université Galatasaray, 2022 - 2025
+    - name: B.A. in Comparative Linguistics and Applied Foreign Languages
+      details: Université Galatasaray, 2016 - 2022
 
-- id: hematom
-  kind: translation
-  year: 2025
-  verb: translate
-  name: "hematom : adventures of man, corpse and me"
-  place: Suhan Lalettayin
-  langs: tr > en
-  description: Artist's book in verse, translated into English with Esen Arıkan. Turkish-English bilingual, Knownas Collective & Danshol Press.
-
-- id: buzdokuz
-  kind: engagement
-  year: 2025
-  verb: edit
-  name: Buzdokuz 25
-  place: Guest Editor
-  description: Conceptualized and directed special issue 25 on generative art and algorithmic aesthetics, at their intersections with poetry and literary criticism.
-
-- id: focus
-  kind: engagement
-  year: 2023
-  verb: represent
-  name: FOCUS Traduction
-  place: Official Delegate
-  description: Represented Turkey in Paris and Gif-sur-Yvette as an emerging translator, by invitation of Institut français de Turquie, alongside Turkish translator Ebru Erbaş.
-
-- id: ma
-  kind: education
-  year: 2022–25
-  verb: study
-  name: M.A. in French Language and Literature
-  place: Université Galatasaray
-  related: [ba]
-
-- id: roundtable
-  kind: engagement
-  year: 2022
-  verb: speak
-  name: Le Bal des folles roundtable
-  place: Institut français de Turquie
-  description: Participated in a roundtable (moderated by Yiğit Bener) on the novel "Le Bal des folles" as its translator to Turkish, alongside author Victoria Mas.
-  related: [deliler-balosu]
-
-- id: bach
-  kind: translation
-  year: 2021
-  verb: translate
-  name: Bach
-  place: Paule du Bouchet
-  langs: fr > tr
-  description: Children's book, translated from French into Turkish. Yeni İnsan.
-  related: [mozart, vivaldi]
-
-- id: mozart
-  kind: translation
-  year: 2021
-  verb: translate
-  name: Mozart
-  place: Yann Walcker
-  langs: fr > tr
-  description: Children's book, translated from French into Turkish. Yeni İnsan.
-  related: [vivaldi]
-
-- id: deliler-balosu
-  kind: translation
-  year: 2021
-  verb: translate
-  name: Deliler Balosu
-  place: Victoria Mas
-  langs: fr > tr
-  description: Novel, translated from French into Turkish. Original title Le Bal des folles, FOL Kitap.
-
-- id: vivaldi
-  kind: translation
-  year: 2020
-  verb: translate
-  name: Vivaldi
-  place: Olivier Baumont
-  langs: fr > tr
-  description: Children's book, translated from French into Turkish. Yeni İnsan.
-
-- id: ba
-  kind: education
-  year: 2016–22
-  verb: study
-  name: B.A. in Comparative Linguistics and Applied Foreign Languages
-  place: Université Galatasaray
+- title: translations
+  items:
+    - name: "hematom : adventures of man, corpse and me, Suhan Lalettayin (tr > en, with Esen Arıkan), Knownas Collective & Danshol Press, 2025"
+    - name: Bach, Paule du Bouchet (fr > tr), Yeni İnsan, 2021
+    - name: Mozart, Yann Walcker (fr > tr), Yeni İnsan, 2021
+    - name: Deliler Balosu (Le Bal des folles), Victoria Mas (fr > tr), FOL Kitap, 2021
+    - name: Vivaldi, Olivier Baumont (fr > tr), Yeni İnsan, 2020
