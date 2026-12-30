@@ -91,12 +91,13 @@ html.dark-mode {
   text-shadow: none;
 }
 
-/* The portfolio is in the opposite colors of the page. Only its backing is
-   blended, by hard-light: a light backing lets the artwork through as lighter
-   tones and a dark one as darker tones, so the text always keeps its contrast. */
+/* The portfolio is a solid panel in the opposite color of the page. Its backing
+   is blended by difference like the other panels, then the artwork is held to a
+   faint tint (never lighter than --tint-dark on black, never darker than
+   --tint-light on white), so the text above it always keeps its contrast. */
 .terminal-list {
-  --backing: #202022;
-  --backing-hover: #e0e0e4;
+  --tint-dark: #3a3a3e;
+  --tint-light: #c6c6cc;
   --color-bg: var(--null-pointer);
   --color-text: var(--clinical-white);
   --color-accent: var(--clinical-white);
@@ -105,8 +106,6 @@ html.dark-mode {
 }
 
 html.dark-mode .terminal-list {
-  --backing: #e0e0e4;
-  --backing-hover: #202022;
   --color-bg: var(--clinical-white);
   --color-text: var(--null-pointer);
   --color-accent: var(--null-pointer);
@@ -607,25 +606,46 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Directly above the canvas and below the text. The row itself must not get a
-   z-index, opacity or transform: that would cut the backing off from the canvas. */
+/* Both layers lie directly above the canvas and below the text: ::before inverts
+   the page, ::after limits the artwork. The row itself must not get a z-index,
+   opacity or transform: that would cut them off from the canvas. */
 .terminal-item::before,
-.terminal-header::before {
+.terminal-item::after,
+.terminal-header::before,
+.terminal-header::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: var(--z-canvas);
-  background: var(--backing);
-  mix-blend-mode: hard-light;
-  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.terminal-item::before,
+.terminal-header::before {
+  background: #fff;
+  mix-blend-mode: difference;
+}
+
+.terminal-item::after,
+.terminal-header::after,
+html.dark-mode .terminal-item:active::after {
+  background: var(--tint-dark);
+  mix-blend-mode: darken;
+}
+
+html.dark-mode .terminal-item::after,
+html.dark-mode .terminal-header::after,
+.terminal-item:active::after {
+  background: var(--tint-light);
+  mix-blend-mode: lighten;
+}
+
+/* Without the inversion the row is the page's own color. */
+.terminal-item:active::before {
+  content: none;
 }
 
 .terminal-item:active {
   color: var(--color-bg);
-}
-
-.terminal-item:active::before {
-  background: var(--backing-hover);
 }
 
 .terminal-item .term-name,
@@ -734,7 +754,7 @@ nav a:hover {
     line-height: 1.2;
     flex: 1;
     min-height: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* colors flip at once, with the backing */
     letter-spacing: var(--tracking-normal);
     min-width: 0;
     width: auto;
@@ -789,7 +809,17 @@ nav a:hover {
   }
 
   .terminal-item:hover::before {
-    background: var(--backing-hover);
+    content: none;
+  }
+
+  .terminal-item:hover::after {
+    background: var(--tint-light);
+    mix-blend-mode: lighten;
+  }
+
+  html.dark-mode .terminal-item:hover::after {
+    background: var(--tint-dark);
+    mix-blend-mode: darken;
   }
 
   .terminal-item:hover .term-id,
