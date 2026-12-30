@@ -46,9 +46,7 @@
   --color-bg: var(--clinical-white);
   --color-text: var(--null-pointer);
   --color-accent: var(--null-pointer);
-  --border-glass: var(--null-pointer);
-  --glass-bg: rgba(8, 8, 10, 0.08);
-  --glass-blur: 1rem;
+  --border: var(--null-pointer);
   /* VT323 sizes are fixed steps, not fluid: its dots are 0.04em wide, so it is
      sharpest at multiples of 25px, and letters land on whole pixels at
      multiples of 2.5px. Values below assume 1rem = 16px. */
@@ -77,9 +75,21 @@ html.dark-mode {
   --color-bg: var(--null-pointer);
   --color-text: var(--clinical-white);
   --color-accent: var(--clinical-white);
-  --border-glass: var(--clinical-white);
-  --glass-bg: rgba(242, 242, 247, 0.05);
+  --border: var(--clinical-white);
   --text-shadow: 1px 1px 0 var(--null-pointer);
+}
+
+/* Solid panels: white with black text, blended by difference where each one is
+   defined. White inverts whatever is behind it and black leaves it as is, so a
+   panel is black on light, white on dark, and flips where the artwork passes. */
+#pane-container,
+.terminal-list,
+#mobile-controls {
+  --color-bg: #fff;
+  --color-text: #000;
+  --color-accent: #000;
+  --border: #000;
+  text-shadow: none;
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
@@ -556,8 +566,6 @@ nav a:hover {
   margin-top: 0;
   border: none;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .terminal-header {
@@ -569,11 +577,7 @@ nav a:hover {
   flex-direction: column;
   padding: 0 0 0.5rem;
   text-decoration: none;
-  color: var(--color-text);
-  border: 1px solid var(--border-glass);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  position: relative;
   letter-spacing: var(--tracking-normal);
   gap: 0.25rem;
   min-width: 0;
@@ -581,9 +585,24 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.terminal-item:active {
-  background: var(--color-text);
-  color: var(--color-bg);
+/* The card is blended in parts, not as a whole, to keep the thumbnail's own
+   colors: a white backing inverts the page, white text inverts it back. */
+.terminal-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+
+.terminal-item .term-name,
+.terminal-item .mobile-meta-row {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.terminal-item:active::before {
+  content: none;
 }
 
 .terminal-item .term-name,
@@ -619,8 +638,7 @@ nav a:hover {
   aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center;
-  border-bottom: 1px solid var(--border-glass);
-  background: var(--glass-bg);
+  position: relative; /* above the card's backing */
   display: block;
 }
 
@@ -664,10 +682,8 @@ nav a:hover {
     scroll-snap-type: none;
     gap: 0;
     padding: 0;
-    border: 1px solid var(--border-glass);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    backdrop-filter: blur(var(--glass-blur));
+    background: var(--color-bg);
+    mix-blend-mode: difference;
   }
 
   .terminal-header {
@@ -677,7 +693,7 @@ nav a:hover {
     padding: 0.5rem 1rem;
     font-size: var(--text-base);
     text-transform: lowercase;
-    border-bottom: 1px solid var(--border-glass);
+    border-bottom: 1px solid var(--border);
     color: var(--color-text);
     letter-spacing: var(--tracking-normal);
   }
@@ -701,11 +717,19 @@ nav a:hover {
     letter-spacing: var(--tracking-normal);
     min-width: 0;
     width: auto;
-    border: none;
-    border-bottom: 1px solid var(--border-glass);
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--color-text);
+  }
+
+  /* Here the list blends as one piece. */
+  .terminal-item::before {
+    content: none;
+  }
+
+  .terminal-item .term-name,
+  .terminal-item .mobile-meta-row {
+    color: inherit;
+    mix-blend-mode: normal;
   }
 
   .terminal-item:last-child {
@@ -795,8 +819,8 @@ nav a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 1px solid var(--border-glass);
-  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  background: var(--color-bg);
   box-shadow: 0 8px 32px rgba(8, 8, 10, 0.5);
 }
 
@@ -816,6 +840,7 @@ nav a:hover {
   z-index: var(--z-overlay);
   pointer-events: none;
   display: none;
+  mix-blend-mode: difference; /* here, not on the panel: this box isolates it */
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
@@ -839,10 +864,7 @@ nav a:hover {
   --pad: 0.625em;
   pointer-events: auto;
   box-sizing: border-box;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--border-glass);
+  background: var(--color-bg);
   width: var(--panel-w);
   /* Never taller than the space above the desktop nav (5 links, each
      text-nav + nav-pad above and below, spaced by spacing-sm). Update the 5 if links
@@ -902,7 +924,7 @@ nav a:hover {
 /* --- Groups --- */
 .panel-group {
   padding: 0.25em var(--pad);
-  border-top: 1px solid var(--border-glass);
+  border-top: 1px solid var(--border);
 }
 
 /* --- Slider Rows --- */
@@ -983,12 +1005,12 @@ nav a:hover {
 
 .custom-panel input[type="range"]::-webkit-slider-runnable-track {
   height: 1px;
-  background: var(--border-glass);
+  background: var(--border);
 }
 
 .custom-panel input[type="range"]::-moz-range-track {
   height: 1px;
-  background: var(--border-glass);
+  background: var(--border);
 }
 
 .custom-panel input[type="range"]::-webkit-slider-thumb {
@@ -1048,7 +1070,7 @@ nav a:hover {
 
 .custom-panel .panel-btn {
   height: 1.75em;
-  box-shadow: 0 0 0 1px var(--border-glass);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .custom-panel .panel-btn[aria-disabled="true"] {
@@ -1101,10 +1123,8 @@ body.ui-hidden main {
   z-index: var(--z-nav);
   display: flex;
   gap: 0;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--border-glass);
+  background: var(--color-bg);
+  mix-blend-mode: difference;
 }
 
 #mobile-controls button {
@@ -1136,7 +1156,7 @@ body.ui-hidden main {
 }
 
 #mobile-controls button + button {
-  border-left: 1px solid var(--border-glass);
+  border-left: 1px solid var(--border);
 }
 
 #mobile-controls button:active {
