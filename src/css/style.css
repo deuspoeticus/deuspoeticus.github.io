@@ -1,83 +1,25 @@
 /* --- Fonts & CSS Variables --- */
 
-/* Redaction: the higher the number, the more pixelated the letters.
-   70 for titles, 50 for subtitles, 35 for text. */
 @font-face {
-  font-family: "Redaction 35";
-  src: url("../../assets/fonts/redaction-35-latin-ext-400.woff2") format("woff2");
+  font-family: "Semiose";
+  src: url("../../assets/fonts/semiose-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+1CD-1CE, U+1D3-1D4, U+1FE-1FF, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
 }
 
 @font-face {
-  font-family: "Redaction 35";
-  src: url("../../assets/fonts/redaction-35-latin-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B2-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
-}
-
-@font-face {
-  font-family: "Redaction 35";
-  src: url("../../assets/fonts/redaction-35-latin-ext-700.woff2") format("woff2");
+  font-family: "Semiose";
+  src: url("../../assets/fonts/semiose-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+1CD-1CE, U+1D3-1D4, U+1FE-1FF, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
-}
-
-@font-face {
-  font-family: "Redaction 35";
-  src: url("../../assets/fonts/redaction-35-latin-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B2-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
-}
-
-@font-face {
-  font-family: "Redaction 50";
-  src: url("../../assets/fonts/redaction-50-latin-ext-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+1CD-1CE, U+1D3-1D4, U+1FE-1FF, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
-}
-
-@font-face {
-  font-family: "Redaction 50";
-  src: url("../../assets/fonts/redaction-50-latin-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B2-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
-}
-
-@font-face {
-  font-family: "Redaction 70";
-  src: url("../../assets/fonts/redaction-70-latin-ext-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+1CD-1CE, U+1D3-1D4, U+1FE-1FF, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
-}
-
-@font-face {
-  font-family: "Redaction 70";
-  src: url("../../assets/fonts/redaction-70-latin-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B2-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
 }
 
 :root {
-  --font-heading: "Redaction 70", Georgia, serif;
-  --font-subheading: "Redaction 50", Georgia, serif;
-  --font-body: "Redaction 35", Georgia, serif;
+  --font-heading: "Semiose", Georgia, serif;
+  --font-subheading: "Semiose", Georgia, serif;
+  --font-body: "Semiose", Georgia, serif;
   --null-pointer: #08080A;
   --clinical-white: #F2F2F7;
   --color-bg: var(--clinical-white);
@@ -89,13 +31,13 @@
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.5rem;
-  --text-hero: min(4rem, 14.5vw); /* keeps "PORTFOLIO" on one line on narrow phones */
+  --text-hero: min(4rem, 13vw); /* keeps "PORTFOLIO" on one line on narrow phones */
   --spacing-sm: 1rem;
   --spacing-md: 2rem;
   --spacing-lg: 3rem;
   --tracking-normal: 0em;
   --tracking-tight: 0em;
-  --tracking-display: -0.02em;
+  --tracking-display: 0em;
   --z-canvas: -1;
   --z-content: auto;
   --z-controls: 1000;
@@ -128,7 +70,7 @@ html.dark-mode {
     --spacing-md: clamp(1.25rem, min(2vw + 1rem, 3.6 * var(--u) - 0.8rem), 4rem);
     --spacing-lg: clamp(2rem, 3vw + 1rem, 6rem);
     --nav-pad: clamp(0.25rem, var(--u) - 0.4rem, 0.5rem);
-    --panel-w: clamp(20.5rem, 25vw, 60rem);
+    --panel-w: clamp(22rem, 26.5vw, 60rem);
     /* Room left of the settings panel and nav. */
     --content-w: calc(100vw - var(--panel-w) - 3 * var(--spacing-md));
   }
@@ -204,9 +146,10 @@ h1 {
   hyphens: auto;
 }
 
-#home .section-header {
-  height: 100%;
-  margin-bottom: 0;
+/* The site title is 9em wide: shrink it where needed to stay on one line. */
+#home h1 {
+  font-size: min(var(--text-hero), (100vw - 2 * var(--spacing-sm)) / 9.1);
+  white-space: nowrap;
 }
 
 @keyframes logo-float {
@@ -232,21 +175,19 @@ h1 {
   }
 }
 
-#home h1 {
-  font-size: 3rem;
+.site-logo {
+  flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   mix-blend-mode: difference;
-  margin: 0;
-  padding: 0;
   width: 100%;
-  height: 100%;
   animation: logo-float 12s ease-in-out infinite;
   will-change: transform;
 }
 
-#home h1 img {
+.site-logo img {
   width: min(85vw, 60vh);
   height: auto;
   transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -254,7 +195,7 @@ h1 {
   will-change: transform, filter, opacity;
 }
 
-#home h1 img:hover {
+.site-logo img:hover {
   transform: scale(1.01) rotate(-0.5deg);
 }
 
@@ -267,13 +208,12 @@ h1 {
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  #home h1 {
-    max-width: 100%;
+  .site-logo {
     justify-content: flex-start;
   }
 
-  #home h1 img {
-    width: min(calc(100vw - var(--panel-w) - var(--spacing-md) * 2), calc(100vh - var(--spacing-md) * 2));
+  .site-logo img {
+    width: min(calc(100vw - var(--panel-w) - var(--spacing-md) * 2), calc(100vh - var(--spacing-md) * 2 - var(--text-hero) - 1rem));
     height: auto;
   }
 }
@@ -444,7 +384,7 @@ nav a {
   color: var(--color-bg);
   mix-blend-mode: normal;
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: min(var(--text-base), 4.4vw); /* keeps all links visible on narrow phones */
   font-weight: 700;
   letter-spacing: 0;
   text-shadow: none;
@@ -991,8 +931,8 @@ input[type="checkbox"]:checked::before {
 
 /* --- Toggle Row --- */
 .row-toggles {
-  display: grid;
-  grid-template-columns: 5fr 2fr 4fr;
+  display: flex;
+  justify-content: space-between;
   width: 100%;
   align-items: center;
   margin: 0;
@@ -1007,18 +947,6 @@ input[type="checkbox"]:checked::before {
   width: auto;
   margin: 0;
   gap: 0.25rem;
-}
-
-.row-toggles .panel-row:nth-child(1) {
-  justify-self: start;
-}
-
-.row-toggles .panel-row:nth-child(2) {
-  justify-self: center;
-}
-
-.row-toggles .panel-row:nth-child(3) {
-  justify-self: end;
 }
 
 .row-toggles .panel-label {
