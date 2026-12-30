@@ -92,9 +92,13 @@ html.dark-mode {
   text-shadow: none;
 }
 
-/* The portfolio is not blended: it sits in front of the artwork, in the
-   opposite colors of the page. */
+/* The portfolio is a solid panel in the opposite color of the page. Its backing
+   is blended by difference like the other panels, then the artwork is held to a
+   faint tint (never lighter than --tint-dark on black, never darker than
+   --tint-light on white), so the text above it always keeps its contrast. */
 .terminal-list {
+  --tint-dark: #3a3a3e;
+  --tint-light: #c6c6cc;
   --color-bg: var(--null-pointer);
   --color-text: var(--clinical-white);
   --color-accent: var(--clinical-white);
@@ -611,7 +615,7 @@ nav a:hover {
   padding: 0 0 0.5rem;
   text-decoration: none;
   color: var(--color-text);
-  background: var(--color-bg);
+  position: relative;
   letter-spacing: var(--tracking-normal);
   gap: 0.25rem;
   min-width: 0;
@@ -619,8 +623,45 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Both layers lie directly above the canvas and below the text: ::before inverts
+   the page, ::after limits the artwork. The row itself must not get a z-index,
+   opacity or transform: that would cut them off from the canvas. */
+.terminal-item::before,
+.terminal-item::after,
+.terminal-header::before,
+.terminal-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-canvas);
+}
+
+.terminal-item::before,
+.terminal-header::before {
+  background: #fff;
+  mix-blend-mode: difference;
+}
+
+.terminal-item::after,
+.terminal-header::after,
+html.dark-mode .terminal-item:active::after {
+  background: var(--tint-dark);
+  mix-blend-mode: darken;
+}
+
+html.dark-mode .terminal-item::after,
+html.dark-mode .terminal-header::after,
+.terminal-item:active::after {
+  background: var(--tint-light);
+  mix-blend-mode: lighten;
+}
+
+/* Without the inversion the row is the page's own color. */
+.terminal-item:active::before {
+  content: none;
+}
+
 .terminal-item:active {
-  background: var(--color-text);
   color: var(--color-bg);
 }
 
@@ -700,10 +741,10 @@ nav a:hover {
     scroll-snap-type: none;
     gap: 0;
     padding: 0;
-    background: var(--color-bg);
   }
 
   .terminal-header {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(2em, 0.2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(2.25em, 0.2fr);
     column-gap: 0.5em;
@@ -730,7 +771,7 @@ nav a:hover {
     line-height: 1.2;
     flex: 1;
     min-height: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* colors flip at once, with the backing */
     letter-spacing: var(--tracking-normal);
     min-width: 0;
     width: auto;
@@ -781,8 +822,21 @@ nav a:hover {
 
   .terminal-item:hover {
     padding-left: 2rem;
-    background: var(--color-accent);
     color: var(--color-bg);
+  }
+
+  .terminal-item:hover::before {
+    content: none;
+  }
+
+  .terminal-item:hover::after {
+    background: var(--tint-light);
+    mix-blend-mode: lighten;
+  }
+
+  html.dark-mode .terminal-item:hover::after {
+    background: var(--tint-dark);
+    mix-blend-mode: darken;
   }
 
   .terminal-item:hover .term-id,
