@@ -91,9 +91,12 @@ html.dark-mode {
   text-shadow: none;
 }
 
-/* The portfolio is not blended: it sits in front of the artwork, in the
-   opposite colors of the page. */
+/* The portfolio is in the opposite colors of the page. Only its backing is
+   blended, by hard-light: a light backing lets the artwork through as lighter
+   tones and a dark one as darker tones, so the text always keeps its contrast. */
 .terminal-list {
+  --backing: #202022;
+  --backing-hover: #e0e0e4;
   --color-bg: var(--null-pointer);
   --color-text: var(--clinical-white);
   --color-accent: var(--clinical-white);
@@ -102,6 +105,8 @@ html.dark-mode {
 }
 
 html.dark-mode .terminal-list {
+  --backing: #e0e0e4;
+  --backing-hover: #202022;
   --color-bg: var(--clinical-white);
   --color-text: var(--null-pointer);
   --color-accent: var(--null-pointer);
@@ -594,7 +599,7 @@ nav a:hover {
   padding: 0 0 0.5rem;
   text-decoration: none;
   color: var(--color-text);
-  background: var(--color-bg);
+  position: relative;
   letter-spacing: var(--tracking-normal);
   gap: 0.25rem;
   min-width: 0;
@@ -602,9 +607,25 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Directly above the canvas and below the text. The row itself must not get a
+   z-index, opacity or transform: that would cut the backing off from the canvas. */
+.terminal-item::before,
+.terminal-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-canvas);
+  background: var(--backing);
+  mix-blend-mode: hard-light;
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .terminal-item:active {
-  background: var(--color-text);
   color: var(--color-bg);
+}
+
+.terminal-item:active::before {
+  background: var(--backing-hover);
 }
 
 .terminal-item .term-name,
@@ -683,10 +704,10 @@ nav a:hover {
     scroll-snap-type: none;
     gap: 0;
     padding: 0;
-    background: var(--color-bg);
   }
 
   .terminal-header {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(2em, 0.2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(2.25em, 0.2fr);
     column-gap: 0.5em;
@@ -764,8 +785,11 @@ nav a:hover {
 
   .terminal-item:hover {
     padding-left: 2rem;
-    background: var(--color-accent);
     color: var(--color-bg);
+  }
+
+  .terminal-item:hover::before {
+    background: var(--backing-hover);
   }
 
   .terminal-item:hover .term-id,
