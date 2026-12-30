@@ -13,7 +13,6 @@ window.addEventListener("load", function () {
   let imageData, data, buffer32;
   let xOld = 0;
   let yOld = 0;
-  let timeInterval;
   // Size from the canvas element itself (CSS height: 100vh), which stays put
   // while mobile address bars slide in and out. Only rebuild the buffers when
   // the size really changes, e.g. on rotation.
@@ -72,7 +71,37 @@ window.addEventListener("load", function () {
     opacity: 255,
     darkMode: true,
     trails: false,
-    hideUI: false,
+    paused: false,
+    collapsed: false,
+  };
+  // Slider ranges, in stored units. Where the shown unit differs, toShown and
+  // fromShown convert; "step" is in the shown unit.
+  const twoDecimals = (v) => v.toFixed(2);
+  const SLIDERS = {
+    a: { min: -5, max: 5, step: 0.1, format: twoDecimals },
+    b: { min: -5, max: 5, step: 0.1, format: twoDecimals },
+    cBase: { min: 0.1, max: 5, step: 0.1, format: twoDecimals, label: "c_base", live: true },
+    dBase: { min: 0.1, max: 5, step: 0.1, format: twoDecimals, label: "d_base", live: true },
+    speed: { min: 0.1, max: 1, step: 0.1, format: twoDecimals },
+    points: { min: 5000, max: 250000, step: 5000, format: (v) => `${v / 1000}k` },
+    zoom: { min: 0.1, max: 5, step: 0.1, format: twoDecimals },
+    // Stored as alpha 0-255, shown as a percentage. Starts at 10%: at 0 the
+    // artwork would simply be gone.
+    opacity: {
+      min: 25.5,
+      max: 255,
+      step: 1,
+      format: (v) => `${Math.round(v / 2.55)}%`,
+      toShown: (v) => Math.round(v / 2.55),
+      fromShown: (v) => (v * 255) / 100,
+    },
+  };
+  // Everything that undo, reset and shared links cover.
+  const ART_KEYS = [...Object.keys(SLIDERS), "trails"];
+  const cleanValue = (key, value) => {
+    const { min, max } = SLIDERS[key];
+    const clamped = Math.min(max, Math.max(min, value));
+    return key === "points" ? Math.round(clamped) : clamped;
   };
   const STORAGE_KEY = "ordo_ab_chao_params";
   const readStored = () => {
@@ -85,9 +114,31 @@ window.addEventListener("load", function () {
   const stored = readStored();
   // On mobile, ignore stored points/zoom (older versions saved 5000 / 2.0).
   if (isMobile) MOBILE_COMPUTED_KEYS.forEach((k) => delete stored[k]);
-  const PARAMS = { ...DEFAULT_PARAMS, ...stored };
+  // A shared link (?a=…&b=…) wins over what this browser remembers.
+  const shared = new URLSearchParams(window.location.search);
+  let openedFromLink = false;
+  ART_KEYS.forEach((key) => {
+    if (!shared.has(key)) return;
+    if (isMobile && MOBILE_COMPUTED_KEYS.includes(key)) return;
+    const value = parseFloat(shared.get(key));
+    if (!Number.isFinite(value)) return;
+    stored[key] = key === "trails" ? value === 1 : value;
+    openedFromLink = true;
+  });
+  const PARAMS = { ...DEFAULT_PARAMS };
+  Object.keys(DEFAULT_PARAMS).forEach((key) => {
+    if (typeof stored[key] !== typeof DEFAULT_PARAMS[key]) return;
+    PARAMS[key] = key in SLIDERS ? cleanValue(key, stored[key]) : stored[key];
+  });
+  PARAMS.paused = false; // each visit starts moving
   const saveParams = () => {
+    if (openedFromLink) {
+      // From the first change on, the link no longer describes the artwork.
+      openedFromLink = false;
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
     const toSave = { ...PARAMS };
+    delete toSave.paused;
     if (isMobile) {
       // Keep whatever a desktop session stored for these, don't overwrite.
       const prev = readStored();
@@ -103,164 +154,311 @@ window.addEventListener("load", function () {
     }
   };
 
-  // --- Custom UI Panel Creation & Handling ---
-  function createCustomPanel() {
+  // --- Custom UI Panel ---
+  // One history of artwork settings, so "undo" covers every kind of change.
+  const history = [];
+  const HISTORY_MAX = 50;
+  const snapshot = () =>
+    Object.fromEntries(ART_KEYS.map((key) => [key, PARAMS[key]]));
+  const pushHistory = () => {
+    history.push(snapshot());
+    if (history.length > HISTORY_MAX) history.shift();
+  };
+  // Apply a set of values at once; the drawn shape glides to them.
+  const applyValues = (values) => {
+    Object.assign(PARAMS, values);
+    saveParams();
+    syncPanel();
+    requestStill();
+  };
+  const changeValues = (values) => {
+    if (Object.keys(values).every((key) => PARAMS[key] === values[key])) return;
+    pushHistory();
+    applyValues(values);
+  };
+
+  // Refreshes every control from PARAMS. Replaced once the panel is built.
+  let syncPanel = () => {};
+  // Moves the ticks that show where c and d are right now.
+  let moveLiveTicks = () => {};
+
+  function createPanel() {
     const container = document.getElementById("pane-container");
     if (!container) return;
-    container.innerHTML = "";
-    const panel = document.createElement("div");
-    panel.className = "custom-panel";
-    const title = document.createElement("div");
-    title.className = "panel-title";
-    panel.appendChild(title);
-    const updateTime = () => {
+    const el = (tag, className, parent) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (tag === "button") node.type = "button";
+      if (parent) parent.appendChild(node);
+      return node;
+    };
+    const syncers = [];
+    const panel = el("div", "custom-panel");
+
+    // Title: a running clock that also folds the panel away.
+    const title = el("button", "panel-title", panel);
+    title.title = "fold / unfold";
+    title.setAttribute("aria-label", "Settings panel");
+    title.setAttribute("aria-controls", "panel-body");
+    const titleChars = [];
+    const updateTitle = () => {
       const now = new Date();
       const pad = (n) => n.toString().padStart(2, "0");
-      const dateStr = `${now.getFullYear()}>>${pad(now.getMonth() + 1)}>>${pad(now.getDate())}>>${pad(now.getHours())}>>${pad(now.getMinutes())}>>${pad(now.getSeconds())}`;
-      const fullStr = `ORDO>>${dateStr}`;
-      title.innerHTML = fullStr
-        .split("")
-        .map((char) => `<span>${char}</span>`)
-        .join("");
-    };
-    updateTime();
-    if (timeInterval) clearInterval(timeInterval);
-    timeInterval = setInterval(updateTime, 1000);
-    const createSeparator = () => {
-      const sep = document.createElement("div");
-      sep.className = "panel-separator";
-      panel.appendChild(sep);
-    };
-    const createInput = (key, config, labelStr) => {
-      const row = document.createElement("div");
-      row.className = "panel-row";
-      row.classList.add(`row-${key}`);
-      const label = document.createElement("span");
-      label.className = "panel-label";
-      label.textContent = labelStr || key;
-      label.addEventListener("click", () => {
-        const defVal = DEFAULT_PARAMS[key];
-        PARAMS[key] = defVal;
-        input.value = defVal;
-        const valDisp = row.querySelector(".panel-value");
-        if (valDisp)
-          valDisp.textContent = defVal.toFixed(
-            config.step && config.step >= 1 ? 0 : 2,
-          );
-        saveParams();
+      const text = [
+        "ORDO",
+        now.getFullYear(),
+        pad(now.getMonth() + 1),
+        pad(now.getDate()),
+        pad(now.getHours()),
+        pad(now.getMinutes()),
+        pad(now.getSeconds()),
+      ].join(">>");
+      // Reuse the spans: replacing them mid-click would swallow the click.
+      [...text, PARAMS.collapsed ? "+" : "-"].forEach((char, i) => {
+        if (!titleChars[i]) titleChars[i] = el("span", "", title);
+        if (titleChars[i].textContent !== char) titleChars[i].textContent = char;
       });
-      row.appendChild(label);
-      const input = document.createElement("input");
-      input.type = "range";
-      input.min = config.min;
-      input.max = config.max;
-      input.step = config.step;
-      input.value = PARAMS[key];
-      const valueDisplay = document.createElement("span");
-      valueDisplay.className = "panel-value";
-      valueDisplay.textContent = PARAMS[key].toFixed(
-        config.step && config.step >= 1 ? 0 : 2,
+    };
+    setInterval(updateTitle, 1000);
+    title.addEventListener("click", () => {
+      PARAMS.collapsed = !PARAMS.collapsed;
+      saveParams();
+      syncPanel();
+    });
+
+    const body = el("div", "panel-body", panel);
+    body.id = "panel-body";
+    syncers.push(() => {
+      updateTitle();
+      body.hidden = PARAMS.collapsed;
+      title.setAttribute("aria-expanded", String(!PARAMS.collapsed));
+    });
+
+    const createGroup = (name) => {
+      const group = el("div", "panel-group", body);
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", name);
+      return group;
+    };
+
+    const liveTicks = {};
+    const createSlider = (key, parent) => {
+      const cfg = SLIDERS[key];
+      const name = cfg.label || key;
+      const toShown = cfg.toShown || ((v) => v);
+      const fromShown = cfg.fromShown || ((v) => v);
+      const min = toShown(cfg.min);
+      const max = toShown(cfg.max);
+      const row = el("div", `panel-row row-${key}`, parent);
+
+      const label = el("button", "panel-label", row);
+      label.textContent = name;
+      label.title = `reset to ${cfg.format(DEFAULT_PARAMS[key])}`;
+      label.setAttribute("aria-label", `Reset ${name}`);
+      label.addEventListener("click", () =>
+        changeValues({ [key]: DEFAULT_PARAMS[key] }),
       );
-      input.addEventListener("input", (e) => {
-        const val = parseFloat(e.target.value);
-        PARAMS[key] = val;
-        valueDisplay.textContent = val.toFixed(
-          config.step && config.step >= 1 ? 0 : 2,
-        );
+
+      const track = el("div", "panel-track", row);
+      const addTick = (className, value) => {
+        const tick = el("span", `panel-tick ${className}`, track);
+        tick.style.setProperty("--f", (toShown(value) - min) / (max - min));
+        return tick;
+      };
+      if (cfg.min < 0) addTick("tick-zero", 0);
+      addTick("tick-default", DEFAULT_PARAMS[key]);
+      if (cfg.live) liveTicks[key] = addTick("tick-live", cfg.min);
+
+      const input = el("input", "", track);
+      input.type = "range";
+      input.min = min;
+      input.max = max;
+      input.step = cfg.step;
+      input.setAttribute("aria-label", name);
+      // One undo step per drag, not one per pixel.
+      let dragging = false;
+      input.addEventListener("input", () => {
+        if (!dragging) pushHistory();
+        dragging = true;
+        PARAMS[key] = fromShown(parseFloat(input.value));
+        if (key in view) view[key] = PARAMS[key]; // follow the hand directly
         saveParams();
+        syncPanel();
         requestStill();
       });
-      row.appendChild(input);
-      row.appendChild(valueDisplay);
-      panel.appendChild(row);
-    };
-    const makeToggle = (labelStr, key, onToggle) => {
-      const wrap = document.createElement("div");
-      wrap.className = `panel-row row-${key}`;
-      wrap.style.display = "flex";
-      wrap.style.alignItems = "center";
-      wrap.style.gap = "0.5rem";
-      const lbl = document.createElement("span");
-      lbl.className = "panel-label";
-      lbl.textContent = labelStr;
-      const chk = document.createElement("input");
-      chk.type = "checkbox";
-      chk.checked = PARAMS[key];
-      chk.className = "toggle-btn-desktop";
-      chk.addEventListener("change", (e) => {
-        PARAMS[key] = e.target.checked;
-        onToggle && onToggle(e.target.checked);
-        saveParams();
-        requestStill();
+      input.addEventListener("change", () => {
+        dragging = false;
       });
-      wrap.appendChild(chk);
-      wrap.insertBefore(lbl, chk);
-      return wrap;
+
+      const value = el("input", "panel-value", row);
+      value.type = "text";
+      value.autocomplete = "off";
+      value.spellcheck = false;
+      value.setAttribute("aria-label", `${name} value`);
+      value.addEventListener("focus", () => value.select());
+      value.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") value.value = cfg.format(PARAMS[key]);
+        if (e.key === "Escape" || e.key === "Enter") value.blur();
+      });
+      value.addEventListener("blur", () => {
+        // Untouched text must not round off a more precise value.
+        if (value.value !== cfg.format(PARAMS[key])) {
+          const typed = parseFloat(value.value.replace(",", "."));
+          const factor = /k\s*$/i.test(value.value) ? 1000 : 1;
+          if (Number.isFinite(typed)) {
+            changeValues({ [key]: cleanValue(key, fromShown(typed * factor)) });
+          }
+        }
+        value.value = cfg.format(PARAMS[key]);
+      });
+
+      syncers.push(() => {
+        input.value = toShown(PARAMS[key]);
+        input.setAttribute("aria-valuetext", cfg.format(PARAMS[key]));
+        if (document.activeElement !== value) {
+          value.value = cfg.format(PARAMS[key]);
+        }
+        row.classList.toggle("is-changed", PARAMS[key] !== DEFAULT_PARAMS[key]);
+      });
     };
-    ["a", "b"].forEach((key) =>
-      createInput(key, { min: -5, max: 5, step: 0.1 }),
+
+    const createToggle = (name, key, parent, onChange) => {
+      const label = el("label", "panel-toggle", parent);
+      label.append(name);
+      const box = el("input", "", label);
+      box.type = "checkbox";
+      box.addEventListener("change", () => onChange(box.checked));
+      syncers.push(() => {
+        box.checked = PARAMS[key];
+      });
+    };
+
+    const createButton = (name, parent, action) => {
+      const btn = el("button", "panel-btn", parent);
+      btn.textContent = name;
+      btn.addEventListener("click", (e) => action(e, btn));
+      return btn;
+    };
+
+    const shape = createGroup("shape");
+    ["a", "b", "cBase", "dBase"].forEach((key) => createSlider(key, shape));
+    const motion = createGroup("motion");
+    createSlider("speed", motion);
+    const render = createGroup("render");
+    ["points", "zoom", "opacity"].forEach((key) => createSlider(key, render));
+
+    const toggles = createGroup("switches");
+    toggles.classList.add("panel-toggles");
+    createToggle("dark_mode", "darkMode", toggles, setDarkMode);
+    createToggle("trails", "trails", toggles, (trails) =>
+      changeValues({ trails }),
     );
-    createInput("cBase", { min: 0.1, max: 5, step: 0.1 }, "c_base");
-    createInput("dBase", { min: 0.1, max: 5, step: 0.1 }, "d_base");
-    createInput("speed", { min: 0.1, max: 1.0, step: 0.1 });
-    createInput("points", { min: 5000, max: 250000, step: 5000 });
-    createInput("zoom", { min: 0.1, max: 5, step: 0.1 });
-    createInput("opacity", { min: 0, max: 255, step: 1 });
-    createSeparator();
-    const toggleRow = document.createElement("div");
-    toggleRow.className = "panel-row row-toggles";
-    toggleRow.style.display = "flex";
-    toggleRow.style.justifyContent = "space-between";
-    toggleRow.appendChild(
-      makeToggle("dark_mode", "darkMode", (val) => {
-        if (val) document.documentElement.classList.add("dark-mode");
-        else document.documentElement.classList.remove("dark-mode");
-      }),
-    );
-    toggleRow.appendChild(makeToggle("trails", "trails"));
-    toggleRow.appendChild(makeToggle("hide_ui", "hideUI", toggleUI));
-    const randomBtn = document.createElement("button");
-    randomBtn.type = "button";
-    randomBtn.className = "panel-btn";
-    randomBtn.textContent = "randomize";
-    randomBtn.addEventListener("click", randomizeShape);
-    toggleRow.appendChild(randomBtn);
-    panel.appendChild(toggleRow);
-    container.appendChild(panel);
-  }
-  function toggleUI(hide) {
-    if (hide) {
-      document.body.classList.add("ui-hidden");
-      document.addEventListener("keydown", handleUiRecovery);
-      document.addEventListener("click", handleUiRecovery);
-    } else {
-      document.body.classList.remove("ui-hidden");
-      document.removeEventListener("keydown", handleUiRecovery);
-      document.removeEventListener("click", handleUiRecovery);
+    // With reduced motion the artwork is already still.
+    if (!reducedMotion) {
+      createToggle("pause", "paused", toggles, (paused) => {
+        PARAMS.paused = paused;
+      });
     }
+
+    const actions = createGroup("actions");
+    actions.classList.add("panel-actions");
+    createButton("randomize", actions, randomizeShape);
+    const undoBtn = createButton("undo", actions, () => {
+      if (history.length) applyValues(history.pop());
+    });
+    createButton("reset", actions, () =>
+      changeValues(
+        Object.fromEntries(ART_KEYS.map((key) => [key, DEFAULT_PARAMS[key]])),
+      ),
+    );
+    createButton("save_png", actions, savePng);
+    createButton("copy_link", actions, (e, btn) => copyLink(btn));
+    createButton("hide_ui", actions, (e, btn) => {
+      // Keep this click from reaching the "click to return" listener.
+      e.stopPropagation();
+      btn.blur();
+      toggleUI(true);
+    });
+    syncers.push(() => {
+      // aria-disabled keeps keyboard focus on the button after the last undo.
+      undoBtn.setAttribute("aria-disabled", String(!history.length));
+    });
+
+    syncPanel = () => syncers.forEach((sync) => sync());
+    if (!isMobile && !reducedMotion) {
+      moveLiveTicks = (values) => {
+        if (PARAMS.collapsed) return;
+        for (const key in liveTicks) {
+          const { min, max } = SLIDERS[key];
+          const f = Math.max(0, (values[key] - min) / (max - min));
+          liveTicks[key].style.setProperty("--f", f.toFixed(4));
+        }
+      };
+    }
+    syncPanel();
+    container.replaceChildren(panel);
+  }
+
+  function setDarkMode(dark) {
+    PARAMS.darkMode = dark;
+    document.documentElement.classList.toggle("dark-mode", dark);
+    saveParams();
+    syncPanel();
+    requestStill();
+  }
+
+  // The canvas is transparent, so put the page background behind it.
+  function savePng() {
+    const out = document.createElement("canvas");
+    out.width = W;
+    out.height = H;
+    const ctx = out.getContext("2d");
+    ctx.fillStyle = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-bg")
+      .trim();
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(CANVAS, 0, 0);
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `ordo-${Date.now()}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    }, "image/png");
+  }
+
+  async function copyLink(btn) {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.search = "";
+    Object.keys(SLIDERS).forEach((key) =>
+      url.searchParams.set(key, PARAMS[key]),
+    );
+    url.searchParams.set("trails", PARAMS.trails ? 1 : 0);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      btn.textContent = "copied";
+      setTimeout(() => {
+        btn.textContent = "copy_link";
+      }, 1500);
+    } catch (e) {
+      window.prompt("copy this link", url.href); // clipboard unavailable
+    }
+  }
+
+  // --- Art-only Mode ---
+  function toggleUI(hide) {
+    document.body.classList.toggle("ui-hidden", hide);
+    const listen = hide ? "addEventListener" : "removeEventListener";
+    document[listen]("keydown", handleUiRecovery);
+    document[listen]("click", handleUiRecovery);
   }
   function handleUiRecovery(e) {
-    if (e.type === "click" || (e.type === "keydown" && e.key === "Escape")) {
-      PARAMS.hideUI = false;
-      createCustomPanel();
-      toggleUI(false);
-      saveParams();
-    }
+    if (e.type === "click" || e.key === "Escape") toggleUI(false);
   }
-  if (PARAMS.hideUI) toggleUI(true);
-  const toggleBtn = document.getElementById("toggle-panel");
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      document.body.classList.toggle("panel-hidden");
-    });
-  }
-  createCustomPanel();
 
   // --- Mobile Controls ---
-  const syncTheme = () => {
-    document.documentElement.classList.toggle("dark-mode", PARAMS.darkMode);
-  };
   const randomIn = (min, max) =>
     Math.round((min + Math.random() * (max - min)) * 10) / 10;
   const randomSigned = (min, max) =>
@@ -275,53 +473,62 @@ window.addEventListener("load", function () {
       action();
     });
   };
-  bindControl("mc-theme", () => {
-    PARAMS.darkMode = !PARAMS.darkMode;
-    syncTheme();
-    saveParams();
-    createCustomPanel();
-    requestStill();
-  });
-  bindControl("mc-art", () => {
-    PARAMS.hideUI = true;
-    toggleUI(true);
-    saveParams();
-    createCustomPanel();
-  });
+  bindControl("mc-theme", () => setDarkMode(!PARAMS.darkMode));
+  bindControl("mc-art", () => toggleUI(true));
   // Shared by the mobile button and the desktop panel's "randomize".
   function randomizeShape() {
     // Ranges kept to the region of the slider space that gives full shapes.
-    PARAMS.a = randomSigned(1.2, 3.4);
-    PARAMS.b = randomSigned(1.2, 3.4);
-    PARAMS.cBase = randomIn(0.5, 2.5);
-    PARAMS.dBase = randomIn(0.5, 2.5);
-    saveParams();
-    createCustomPanel();
-    requestStill();
+    changeValues({
+      a: randomSigned(1.2, 3.4),
+      b: randomSigned(1.2, 3.4),
+      cBase: randomIn(0.5, 2.5),
+      dBase: randomIn(0.5, 2.5),
+    });
   }
   bindControl("mc-random", randomizeShape);
 
   // --- Drawing Loop (Ordo Ab Chao Calculation) ---
   const TAU = Math.PI * 2;
-  // With reduced motion: draw one dense still frame instead of animating,
-  // and redraw it only when something changes.
+  // What is drawn right now. Glides toward PARAMS after randomize, undo or
+  // reset instead of cutting.
+  const VIEW_KEYS = ["a", "b", "cBase", "dBase", "zoom"];
+  const GLIDE_RATE = 5; // per second; settles in under a second
+  const view = {};
+  const snapView = () => VIEW_KEYS.forEach((key) => (view[key] = PARAMS[key]));
+  snapView();
+  // Position in the breathing cycle, 0..1. Advanced step by step so that
+  // changing the speed never makes the shape jump.
+  let phase = reducedMotion ? 0.25 : Math.random();
+  const MAX_STEP_S = 0.1; // don't leap after a background tab wakes up
   let drawStarted = false;
+  // Reduced motion and pause show a still frame, redrawn only on a change.
   function requestStill() {
-    if (reducedMotion && drawStarted) requestAnimationFrame(drawStill);
+    if (drawStarted && (reducedMotion || PARAMS.paused)) {
+      requestAnimationFrame(drawStill);
+    }
   }
   function drawStill() {
-    renderFrame(Math.max(PARAMS.points, 60000));
+    snapView();
+    CTX.clearRect(0, 0, W, H); // no trails left over from earlier values
+    renderFrame(
+      reducedMotion ? Math.max(PARAMS.points, 60000) : PARAMS.points,
+    );
   }
   function draw(timestamp) {
-    if (isMobile && timestamp - lastFrame < MOBILE_FRAME_MS) {
-      requestAnimationFrame(draw);
-      return;
-    }
+    requestAnimationFrame(draw);
+    if (isMobile && timestamp - lastFrame < MOBILE_FRAME_MS) return;
+    const dt = Math.min((timestamp - lastFrame) / 1000, MAX_STEP_S);
     lastFrame = timestamp;
+    if (PARAMS.paused) return;
+    phase = (phase + dt * PARAMS.speed) % 1;
+    const glide = 1 - Math.exp(-dt * GLIDE_RATE);
+    VIEW_KEYS.forEach((key) => {
+      const gap = PARAMS[key] - view[key];
+      view[key] = Math.abs(gap) < 0.001 ? PARAMS[key] : view[key] + gap * glide;
+    });
     const t0 = performance.now();
     renderFrame(PARAMS.points);
     if (isMobile) adaptPoints(performance.now() - t0);
-    requestAnimationFrame(draw);
   }
   // Adaptive quality (mobile): if drawing a frame takes too long on this
   // phone, step the point count down. Never steps up, so it can't oscillate.
@@ -351,18 +558,19 @@ window.addEventListener("load", function () {
       CTX.clearRect(0, 0, W, H);
     }
     buffer32.fill(0);
-    const now = Date.now() / 1000;
-    let T0 = Math.cos(now * PARAMS.speed * TAU);
+    let T0 = Math.cos(phase * TAU);
     T0 = mapValue(T0, -1, 1, 0, 1);
-    const c0 = lerp(0, PARAMS.cBase, 1 - T0);
-    const d0 = lerp(0, PARAMS.dBase, T0);
-    const scale = (Math.min(W, H) / 5.0) * PARAMS.zoom;
+    const c0 = lerp(0, view.cBase, 1 - T0);
+    const d0 = lerp(0, view.dBase, T0);
+    moveLiveTicks({ cBase: c0, dBase: d0 });
+    const { a, b } = view;
+    const scale = (Math.min(W, H) / 5.0) * view.zoom;
     const cx = W / 2;
     const cy = H / 2;
     const colorWithAlpha = (PARAMS.opacity << 24) | basePixelColor;
     for (let i = 0; i < limit; i++) {
-      const newX = Math.sin(PARAMS.a * yOld) + c0 * Math.cos(PARAMS.a * xOld);
-      const newY = Math.sin(PARAMS.b * xOld) + d0 * Math.cos(PARAMS.b * yOld);
+      const newX = Math.sin(a * yOld) + c0 * Math.cos(a * xOld);
+      const newY = Math.sin(b * xOld) + d0 * Math.cos(b * yOld);
       const mx = (cx + newX * scale) | 0;
       const my = (cy - newY * scale) | 0;
       const mx2 = (cx + newY * scale) | 0;
@@ -386,6 +594,8 @@ window.addEventListener("load", function () {
     value = Math.min(Math.max(value, inMin), inMax);
     return outMin + ((value - inMin) / (inMax - inMin)) * (outMax - outMin);
   }
+
+  createPanel();
 
   const start = () => {
     drawStarted = true;

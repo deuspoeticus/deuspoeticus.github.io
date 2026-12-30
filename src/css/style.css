@@ -107,9 +107,11 @@ html.dark-mode {
     --spacing-md: clamp(1.25rem, min(2vw + 1rem, 3.6 * var(--u) - 0.8rem), 4rem);
     --spacing-lg: clamp(2rem, 3vw + 1rem, 6rem);
     --nav-pad: clamp(0.25rem, var(--u) - 0.4rem, 0.5rem);
-    --panel-w: clamp(22rem, 26.5vw, 60rem);
-    /* Room left of the settings panel and nav. */
-    --content-w: calc(100vw - var(--panel-w) - 3 * var(--spacing-md));
+    --panel-text: 0.9375rem; /* one VT323 step below --text-sm where there is one */
+    --panel-w: clamp(17rem, 17vw, 30rem);
+    /* Column on the right kept free for the settings panel and nav. */
+    --side-w: clamp(22rem, 26.5vw, 60rem);
+    --content-w: calc(100vw - var(--side-w) - 3 * var(--spacing-md));
   }
 }
 
@@ -125,6 +127,7 @@ html.dark-mode {
 @media (min-width: 1800px) and (min-height: 920px) and (hover: hover) and (pointer: fine) {
   :root {
     --text-sm: 1.25rem;    /* 20px */
+    --panel-text: 1.09375rem;
     --text-base: 1.5625rem; /* 25px */
     --text-nav: 2.875rem;
   }
@@ -133,6 +136,7 @@ html.dark-mode {
 @media (min-width: 2500px) and (min-height: 1300px) and (hover: hover) and (pointer: fine) {
   :root {
     --text-sm: 1.5625rem;   /* 25px */
+    --panel-text: 1.25rem;
     --text-base: 1.875rem;  /* 30px */
     --text-nav: 3.625rem;
   }
@@ -274,7 +278,7 @@ h1 {
 
   /* As large as fits left of the panel and below the title. */
   .site-logo img {
-    width: min(calc(100vw - var(--panel-w) - var(--spacing-md) * 2), calc(100vh - var(--spacing-md) * 2 - var(--text-hero) - 1rem));
+    width: min(calc(100vw - var(--side-w) - var(--spacing-md) * 2), calc(100vh - var(--spacing-md) * 2 - var(--text-hero) - 1rem));
   }
 }
 
@@ -357,10 +361,6 @@ section {
     overflow: hidden;
     height: 100%;
     width: 100%;
-  }
-
-  #toggle-panel {
-    display: none !important;
   }
 
   input,
@@ -462,10 +462,6 @@ nav a:hover {
   color: var(--color-text);
 }
 
-#toggle-panel {
-  display: none;
-}
-
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   nav {
     display: flex;
@@ -503,10 +499,6 @@ nav a:hover {
     background-color: var(--clinical-white);
     color: var(--null-pointer);
     mix-blend-mode: normal;
-  }
-
-  #toggle-panel {
-    display: block;
   }
 }
 
@@ -830,7 +822,6 @@ nav a:hover {
 
 /* --- Container --- */
 #pane-container {
-  --panel-gap: clamp(0.25rem, 1vh, 1rem);
   position: fixed;
   z-index: var(--z-overlay);
   pointer-events: none;
@@ -853,7 +844,11 @@ nav a:hover {
 
 /* --- Panel Shell --- */
 .custom-panel {
+  --row-h: 1.5em;
+  --thumb: 0.875rem;
+  --pad: 0.625em;
   pointer-events: auto;
+  box-sizing: border-box;
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
@@ -864,211 +859,212 @@ nav a:hover {
      are added. Scrolls if the screen is too short for everything. */
   --nav-stack: calc(5 * (var(--text-nav) + 2 * var(--nav-pad)) + 4 * var(--spacing-sm));
   max-height: calc(100vh - (2 * var(--spacing-md)) - var(--nav-stack) - var(--spacing-sm));
-  padding: clamp(0.5rem, 2vh, 2rem);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--panel-gap);
   overflow-y: auto;
+  scrollbar-width: thin;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--panel-text);
+  line-height: 1;
   letter-spacing: var(--tracking-normal);
   color: var(--color-text);
   text-shadow: none;
-  transform: translateX(0);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-body.panel-hidden .custom-panel {
-  transform: translateX(100%);
+.custom-panel button,
+.custom-panel input {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-/* --- Title --- */
-.panel-title {
+.custom-panel :focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: -1px;
+}
+
+/* --- Title (folds the panel) --- */
+.custom-panel .panel-title {
   display: flex;
   justify-content: space-between;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  padding-bottom: var(--panel-gap);
-  border-bottom: 1px solid var(--border-glass);
-  margin: 0;
+  align-items: center;
+  width: 100%;
+  height: 1.875em;
+  padding: 0 var(--pad);
 }
 
 .panel-title span {
-  display: inline-block;
   width: 1ch;
   text-align: center;
 }
 
-/* --- Separator --- */
-.panel-separator {
-  width: 100%;
-  height: 1px;
-  background: var(--border-glass);
-  margin: 0;
-}
-
-/* --- Slider Rows --- */
-.panel-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 25% 1fr 18%;
-  align-items: center;
-  gap: var(--panel-gap);
-  margin: 0;
-  padding: 0;
-}
-
-.panel-label {
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-align: left;
-  text-transform: lowercase;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  width: 100%;
-}
-
-.panel-value {
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-align: right;
-  width: 100%;
-}
-
-/* --- Range Input --- */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: clamp(0.5rem, 2vh, 3rem);
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  height: 0.75rem;
-  width: 0.75rem;
-  background: var(--color-text);
-  cursor: pointer;
-  margin-top: -0.3125rem;
-  box-shadow: 0 0 0 1px var(--color-bg);
-}
-
-input[type="range"]::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 0.125rem;
-  cursor: pointer;
-  background: var(--border-glass);
-}
-
-/* --- Checkbox Input --- */
-input[type="checkbox"] {
-  appearance: none;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--border-glass);
-  cursor: pointer;
-  display: grid;
-  place-content: center;
-}
-
-input[type="checkbox"]::before {
-  content: "";
-  width: 0.625rem;
-  height: 0.625rem;
-  background-color: var(--color-text);
-  transform: scale(0);
-  transition: 0.1s transform ease-in-out;
-}
-
-input[type="checkbox"]:checked::before {
-  transform: scale(1);
-}
-
-/* --- Toggle Row --- */
-.row-toggles {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-}
-
-.row-toggles .panel-row {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  width: auto;
-  margin: 0;
-  gap: 0.25rem;
-}
-
-.row-toggles .panel-label {
-  width: auto;
-  flex: 0 1 auto;
-  display: inline-block;
-  overflow: visible;
-  white-space: nowrap;
-}
-
-/* --- Toggle Buttons --- */
-.toggle-btn-desktop {
-  -webkit-appearance: none;
-  appearance: none;
-  width: clamp(1rem, 1.5vw, 2.5rem);
-  height: clamp(1rem, 1.5vw, 2.5rem);
-  border: 1px solid var(--color-text);
-  border-radius: 0;
-  background: transparent;
-  cursor: pointer;
-  margin: 0;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.toggle-btn-desktop:checked {
-  background: var(--color-text);
-  box-shadow: 0 0 4px var(--color-text);
-}
-
-.toggle-btn-desktop:hover {
-  opacity: 0.7;
-}
-
-/* --- Action Button (randomize, in the toggle row) --- */
-/* At least as tall as the toggle squares above (which render at 1rem: the
-   input[type="checkbox"] rule wins over .toggle-btn-desktop), and taller
-   where the text needs it. */
-.panel-btn {
-  -webkit-appearance: none;
-  appearance: none;
-  height: max(1rem, 1.3em);
-  padding: 0 0.5em 0.15em; /* VT323 sits low in its line */
-  margin: 0;
-  border: 1px solid var(--color-text);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  line-height: 1;
-  text-transform: lowercase;
-  text-shadow: none;
-  cursor: pointer;
-}
-
+.panel-title:hover,
 .panel-btn:hover {
   background: var(--color-text);
   color: var(--color-bg);
 }
 
-.panel-btn:active {
-  opacity: 0.7;
+/* --- Groups --- */
+.panel-group {
+  padding: 0.25em var(--pad);
+  border-top: 1px solid var(--border-glass);
+}
+
+/* --- Slider Rows --- */
+.panel-row {
+  display: grid;
+  grid-template-columns: 7ch 1fr 6ch;
+  align-items: center;
+  column-gap: 0.75ch;
+  height: var(--row-h);
+}
+
+.custom-panel .panel-label {
+  height: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Changed from its default; a click on the label resets it. */
+.is-changed .panel-label::after {
+  content: "*";
+}
+
+.custom-panel .panel-label:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.custom-panel .panel-value {
+  width: 100%;
+  height: 100%;
+  text-align: right;
+  cursor: text;
+}
+
+.custom-panel .panel-value:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- Track and Its Ticks --- */
+.panel-track {
+  position: relative;
+  height: 100%;
+}
+
+/* --f is the position along the range, 0..1, matched to the thumb's center. */
+.panel-tick {
+  position: absolute;
+  left: calc(var(--thumb) / 2 + var(--f) * (100% - var(--thumb)));
+  top: 50%;
+  width: 1px;
+  background: var(--color-text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tick-default {
+  height: 0.625rem;
+}
+
+.tick-zero {
+  height: 0.3125rem;
+}
+
+.tick-live {
+  width: 0.1875rem;
+  height: 0.625rem;
+  opacity: 0.55;
+}
+
+/* --- Range Input --- */
+.custom-panel input[type="range"] {
+  position: relative; /* thumb above the ticks */
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.custom-panel input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--border-glass);
+}
+
+.custom-panel input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--border-glass);
+}
+
+.custom-panel input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((1px - var(--thumb)) / 2);
+  background: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-bg);
+}
+
+.custom-panel input[type="range"]::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-bg);
+}
+
+/* --- Toggles --- */
+.panel-toggles {
+  display: flex;
+  justify-content: space-between;
+}
+
+.panel-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75ch;
+  height: var(--row-h);
+  cursor: pointer;
+}
+
+.custom-panel input[type="checkbox"] {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid var(--color-text);
+}
+
+.custom-panel input[type="checkbox"]:checked {
+  background: var(--color-text);
+  box-shadow: inset 0 0 0 2px var(--color-bg);
+}
+
+.custom-panel input[type="checkbox"]:focus-visible {
+  outline-offset: 2px;
+}
+
+/* --- Action Buttons (3 × 2 grid sharing hairlines) --- */
+.panel-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  padding: 0;
+}
+
+.custom-panel .panel-btn {
+  height: 1.75em;
+  box-shadow: 0 0 0 1px var(--border-glass);
+}
+
+.custom-panel .panel-btn[aria-disabled="true"] {
+  background: transparent;
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+  cursor: default;
 }
 
 /* --- UI Hidden / Overlay States & Animations --- */
@@ -1076,8 +1072,9 @@ body.ui-hidden nav,
 body.ui-hidden #pane-container,
 body.ui-hidden main {
   opacity: 0;
+  visibility: hidden; /* also out of the keyboard's reach */
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
 }
 
 body.ui-hidden main {
@@ -1175,6 +1172,32 @@ body.ui-hidden {
   cursor: pointer;
 }
 
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  body.ui-hidden::after {
+    content: "click or press esc to return";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--spacing-md);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    pointer-events: none;
+    animation: hint-fade 5s ease forwards;
+  }
+}
+
+/* Shows the way back, then leaves the artwork alone. */
+@keyframes hint-fade {
+  0%, 70% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 @media not all and (min-width: 768px) and (hover: hover) and (pointer: fine) {
   body.ui-hidden {
     overflow: hidden;
@@ -1206,5 +1229,11 @@ body.ui-hidden {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* The shortened fade would remove this hint at once. */
+  body.ui-hidden::after {
+    animation: none !important;
+    opacity: 0.6;
   }
 }
