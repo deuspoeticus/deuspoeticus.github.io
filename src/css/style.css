@@ -109,6 +109,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-kerning: normal;
+  font-variant-numeric: lining-nums; /* full-height digits; the font defaults to old-style ones */
   position: relative;
   -ms-overflow-style: none;
   scrollbar-width: none;
