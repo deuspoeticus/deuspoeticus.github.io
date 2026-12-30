@@ -64,6 +64,92 @@ if (portfolioItems.length > 0 && previewContainer) {
     });
 }
 
+// --- Vitae Log ---
+// Rows are plain <details>. On desktop one is always open, because its details
+// fill the fixed pane; hovering previews a row and clicking holds it.
+const vitaeLog = document.querySelector(".vitae-log");
+if (vitaeLog) {
+    const HOVER_DELAY_MS = 120; // lets the pointer cross rows to reach the pane
+    const entries = [...vitaeLog.querySelectorAll("details")];
+    const filters = document.querySelector(".vitae-filters");
+    let held = false;
+    let hoverTimer;
+
+    const select = (entry) => {
+        entries.forEach((other) => {
+            other.open = other === entry;
+        });
+    };
+    const ensureSelection = () => {
+        if (DESKTOP_MQ.matches && !entries.some((entry) => entry.open)) {
+            select(entries[0]);
+        }
+    };
+    const markRelated = () => {
+        const open = entries.find((entry) => entry.open);
+        const ids = open
+            ? [...open.querySelectorAll(".vitae-related")].map((a) => a.hash.slice(1))
+            : [];
+        entries.forEach((entry) => {
+            entry.classList.toggle("is-related", ids.includes(entry.id));
+        });
+    };
+
+    entries.forEach((entry) => {
+        const row = entry.querySelector("summary");
+        entry.addEventListener("toggle", markRelated);
+        row.addEventListener("click", (e) => {
+            if (!DESKTOP_MQ.matches) return;
+            e.preventDefault();
+            clearTimeout(hoverTimer);
+            held = true;
+            select(entry);
+        });
+        row.addEventListener("mouseenter", () => {
+            clearTimeout(hoverTimer);
+            if (!DESKTOP_MQ.matches || held) return;
+            hoverTimer = setTimeout(() => select(entry), HOVER_DELAY_MS);
+        });
+        row.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
+    });
+    vitaeLog.addEventListener("mouseleave", () => {
+        held = false;
+    });
+
+    vitaeLog.addEventListener("click", (e) => {
+        const link = e.target.closest(".vitae-related");
+        if (!link) return;
+        e.preventDefault();
+        const entry = document.getElementById(link.hash.slice(1));
+        held = true;
+        select(entry);
+        const row = entry.querySelector("summary");
+        row.focus({ preventScroll: true });
+        if (!DESKTOP_MQ.matches) row.scrollIntoView({ block: "center" });
+    });
+
+    filters.hidden = false;
+    filters.addEventListener("click", (e) => {
+        const button = e.target.closest("button");
+        if (!button) return;
+        const { kind } = button.dataset;
+        filters.querySelectorAll("button").forEach((other) => {
+            other.setAttribute("aria-pressed", String(other === button));
+        });
+        entries.forEach((entry) => {
+            entry.classList.toggle("is-dim", !!kind && entry.dataset.kind !== kind);
+        });
+        // Keep the pane on an entry that matches the filter.
+        const open = entries.find((entry) => entry.open);
+        if (DESKTOP_MQ.matches && open.classList.contains("is-dim")) {
+            select(entries.find((entry) => entry.dataset.kind === kind));
+        }
+    });
+
+    DESKTOP_MQ.addEventListener("change", ensureSelection);
+    ensureSelection();
+}
+
 // --- Horizontal Scrolling Handling ---
 let isScrolling = false;
 let lastInnerScroll = 0;
