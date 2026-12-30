@@ -536,14 +536,15 @@ nav a:hover {
   margin-bottom: 0.5rem;
 }
 
-/* Solid boxes in the opposite colors of the page, in front of the artwork:
-   as wide as the text and as tall as its lines. */
+/* Boxes as wide as the text and as tall as its lines, blended like the bio
+   pills below. */
 #vitae .contact-list li,
 #connect .contact-list li {
   width: fit-content;
   padding: 0 0.5ch;
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: #fff;
+  color: #000;
+  mix-blend-mode: difference;
   text-shadow: none;
 }
 
