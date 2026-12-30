@@ -30,7 +30,7 @@ layout: null
         }
     </script>
 
-    <link rel="stylesheet" href="src/css/style.css?v=16">
+    <link rel="stylesheet" href="src/css/style.css?v=17">
     <script src="src/js/canvas-engine.js" defer></script>
     <script src="src/js/ui-core.js?v=8" defer></script>
 </head>
@@ -91,18 +91,31 @@ layout: null
             <div class="section-content">
                 <p>complete CV available upon request</p>
 
-                {% for category in site.data.vitae %}
-                <h2 class="subsection-title">{{ category[0] }}</h2>
-                <ul class="contact-list">
-                    {% for item in category[1] %}
+                {% for group in site.data.vitae %}
+                <h2 class="subsection-title">{{ group.title }}</h2>
+                <ul class="vitae-list">
+                    {% for item in group.items %}
                     <li>
-                        {% if category[0] == 'engagements' %}
-                        {{ item.name }}, {{ item.institution }}, {{ item.year }}
+                        {% if item.description or item.links %}
+                        <details>
+                            <summary class="vitae-row">
+                                <span class="vitae-year">{{ item.year }}</span>
+                                <span class="vitae-name">{{ item.name }}</span>
+                                <span class="vitae-place">{{ item.place }}</span>
+                            </summary>
+                            <div class="vitae-detail">
+                                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                                {% for link in item.links %}
+                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+                                {% endfor %}
+                            </div>
+                        </details>
                         {% else %}
-                        {{ item.name }} <br> {{ item.institution}}
-                        {% endif %}
-                        {% if item.description || item.institution %}
-                        <br><p class="vitae-description">{{ item.description || item.institution}}</p>
+                        <div class="vitae-row">
+                            <span class="vitae-year">{{ item.year }}</span>
+                            <span class="vitae-name">{{ item.name }}</span>
+                            <span class="vitae-place">{{ item.place }}</span>
+                        </div>
                         {% endif %}
                     </li>
                     {% endfor %}

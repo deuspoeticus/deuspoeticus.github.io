@@ -1199,9 +1199,95 @@ body.ui-hidden {
   }
 }
 
-.vitae-description {
-  font-size: var(--text-sm);
-  opacity: 0.8;
-  display: block;
-  margin-top: 0.2rem;
+/* --- Vitae Index --- */
+/* One line per entry; rows with more to say are <details> and open on click. */
+.vitae-list {
+  --vitae-cols: 1ch 7ch minmax(0, 1fr);
+  list-style: none;
+  width: 100%;
+  border: 1px solid var(--border-glass);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.vitae-list li + li {
+  border-top: 1px solid var(--border-glass);
+}
+
+/* Mobile: the place goes on a second line under the name. */
+.vitae-row {
+  display: grid;
+  grid-template-columns: var(--vitae-cols);
+  column-gap: 1ch;
+  align-items: baseline;
+  padding: 0.5rem;
+  line-height: 1.2;
+}
+
+.vitae-row::before {
+  content: "";
+  grid-column: 1;
+}
+
+.vitae-place {
+  grid-column: 3;
+}
+
+summary.vitae-row {
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+summary.vitae-row::-webkit-details-marker {
+  display: none;
+}
+
+summary.vitae-row::before {
+  content: "+";
+}
+
+details[open] > summary.vitae-row::before {
+  content: "-";
+}
+
+summary.vitae-row:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: -1px;
+}
+
+.vitae-detail {
+  /* Lines up with the name: marker, year and their two gaps. */
+  padding: 0.25rem 0.5rem 0.75rem calc(0.5rem + 10ch);
+  line-height: 1.3;
+}
+
+.vitae-detail p {
+  max-width: 65ch;
+}
+
+.vitae-detail a {
+  display: inline-block;
+  margin: 0.25rem 2ch 0 0;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .vitae-list {
+    --vitae-cols: 1ch 7ch minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .vitae-row {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .vitae-place {
+    grid-column: 4;
+  }
+
+  summary.vitae-row:hover {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    text-shadow: none;
+  }
 }

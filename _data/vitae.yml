@@ -1,21 +1,39 @@
-education:
-  - name: M.Sc. in Cognitive Science (cog-SUP), Computational Linguistics & AI
-    institution: Sorbonne Université & Université Paris Cité, 2026 - 2028
-  - name: M.A. in French Language and Literature
-    institution: Université Galatasaray, 2022 - 2025
-  - name: B.A. in Comparative Linguistics and Applied Foreign Languages
-    institution: Université Galatasaray, 2016 - 2022
+# Each group is a title and its items, shown in this order.
+# Item fields (only year, name and place are shown until the row is opened):
+#   year, name, place   the closed row; keep them short
+#   description         optional, two sentences at most
+#   links               optional list of { label, url }
+# A row without a description or links is shown as a plain line.
+- title: translations
+  items:
+    - name: Le Bal des folles
+      place: Victoria Mas
+      description: Novel, translated from French to Turkish.
 
-engagements:
-  - name: Guest Editor
-    institution: Buzdokuz
-    year: 2025
-    description: Conceptualized and directed special issue 25 on generative art and algorithmic aesthetics, at their intersections with poetry and literary criticism.
-  - name: Official Delegate
-    institution: FOCUS Traduction
-    year: 2023
-    description: Represented Turkey in Paris and Gif-sur-Yvette as an emerging translator, by invitation of Institut français de Turquie, alongside Turkish translator Ebru Erbaş.
-  - name: Guest Speaker
-    institution: Institut français de Turquie
-    year: 2022
-    description: Participated in a roundtable (moderated by Yiğit Bener) on the novel "Le Bal des folles" as its translator to Turkish, alongside author Victoria Mas.
+- title: engagements
+  items:
+    - year: 2025
+      name: Guest Editor
+      place: Buzdokuz
+      description: Conceptualized and directed special issue 25 on generative art and algorithmic aesthetics, at their intersections with poetry and literary criticism.
+    - year: 2023
+      name: Official Delegate
+      place: FOCUS Traduction
+      description: Represented Turkey in Paris and Gif-sur-Yvette as an emerging translator, by invitation of Institut français de Turquie, alongside Turkish translator Ebru Erbaş.
+    - year: 2022
+      name: Guest Speaker
+      place: Institut français de Turquie
+      description: Participated in a roundtable (moderated by Yiğit Bener) on the novel "Le Bal des folles" as its translator to Turkish, alongside author Victoria Mas.
+
+- title: education
+  items:
+    - year: 2026–28
+      name: M.Sc. in Cognitive Science
+      place: Sorbonne & Paris Cité
+      description: cog-SUP, Computational Linguistics & AI. Sorbonne Université & Université Paris Cité.
+    - year: 2022–25
+      name: M.A. in French Language and Literature
+      place: Université Galatasaray
+    - year: 2016–22
+      name: B.A. in Comparative Linguistics and Applied Foreign Languages
+      place: Université Galatasaray
