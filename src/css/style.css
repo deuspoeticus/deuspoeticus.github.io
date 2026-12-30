@@ -170,22 +170,14 @@ h1 {
   }
 }
 
-/* The logo with the site title centered on top. The title is about 9em wide,
-   so sizing it from the logo's width makes it span the logo. */
 .site-logo {
   --logo-w: min(85vw, 60vh);
-  display: grid;
+  display: flex;
   justify-content: center;
-  align-items: center;
-  justify-items: center;
   mix-blend-mode: difference;
   width: 100%;
   animation: logo-float 12s ease-in-out infinite;
   will-change: transform;
-}
-
-.site-logo > * {
-  grid-area: 1 / 1;
 }
 
 .site-logo img {
@@ -195,13 +187,17 @@ h1 {
   will-change: filter, opacity;
 }
 
-/* Later in the page than the logo, so it paints over it; h1 sets the
-   difference blending. */
-.site-logo h1 {
-  font-size: calc(var(--logo-w) / 9);
-  white-space: nowrap;
+/* Site title: same corner as the other pages' titles, laid over the logo
+   without moving it. It comes after the logo in the page so it paints on
+   top; h1 sets the difference blending. It is 9em wide, so it shrinks where
+   needed to stay on one line. */
+#home h1 {
+  position: absolute;
+  top: calc(var(--nav-h) + var(--spacing-sm));
+  left: var(--spacing-sm);
   margin: 0;
-  z-index: 1;
+  font-size: min(var(--text-hero), (100vw - 2 * var(--spacing-sm)) / 9.1);
+  white-space: nowrap;
 }
 
 .logo-dark {
@@ -215,7 +211,12 @@ h1 {
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .site-logo {
     --logo-w: min(calc(100vw - var(--panel-w) - var(--spacing-md) * 2), calc(100vh - var(--spacing-md) * 2));
-    justify-content: start;
+    justify-content: flex-start;
+  }
+
+  #home h1 {
+    top: var(--spacing-md);
+    left: var(--spacing-md);
   }
 }
 
