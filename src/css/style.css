@@ -83,13 +83,29 @@ html.dark-mode {
    defined. White inverts whatever is behind it and black leaves it as is, so a
    panel is black on light, white on dark, and flips where the artwork passes. */
 #pane-container,
-.terminal-list,
 #mobile-controls {
   --color-bg: #fff;
   --color-text: #000;
   --color-accent: #000;
   --border: #000;
   text-shadow: none;
+}
+
+/* The portfolio is not blended: it sits in front of the artwork, in the
+   opposite colors of the page. */
+.terminal-list {
+  --color-bg: var(--null-pointer);
+  --color-text: var(--clinical-white);
+  --color-accent: var(--clinical-white);
+  --border: var(--clinical-white);
+  text-shadow: none;
+}
+
+html.dark-mode .terminal-list {
+  --color-bg: var(--clinical-white);
+  --color-text: var(--null-pointer);
+  --color-accent: var(--null-pointer);
+  --border: var(--null-pointer);
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
@@ -577,7 +593,8 @@ nav a:hover {
   flex-direction: column;
   padding: 0 0 0.5rem;
   text-decoration: none;
-  position: relative;
+  color: var(--color-text);
+  background: var(--color-bg);
   letter-spacing: var(--tracking-normal);
   gap: 0.25rem;
   min-width: 0;
@@ -585,24 +602,9 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The card is blended in parts, not as a whole, to keep the thumbnail's own
-   colors: a white backing inverts the page, white text inverts it back. */
-.terminal-item::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  mix-blend-mode: difference;
-}
-
-.terminal-item .term-name,
-.terminal-item .mobile-meta-row {
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-.terminal-item:active::before {
-  content: none;
+.terminal-item:active {
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 .terminal-item .term-name,
@@ -638,7 +640,6 @@ nav a:hover {
   aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center;
-  position: relative; /* above the card's backing */
   display: block;
 }
 
@@ -683,7 +684,6 @@ nav a:hover {
     gap: 0;
     padding: 0;
     background: var(--color-bg);
-    mix-blend-mode: difference;
   }
 
   .terminal-header {
@@ -718,18 +718,6 @@ nav a:hover {
     min-width: 0;
     width: auto;
     border-bottom: 1px solid var(--border);
-    color: var(--color-text);
-  }
-
-  /* Here the list blends as one piece. */
-  .terminal-item::before {
-    content: none;
-  }
-
-  .terminal-item .term-name,
-  .terminal-item .mobile-meta-row {
-    color: inherit;
-    mix-blend-mode: normal;
   }
 
   .terminal-item:last-child {
