@@ -1,6 +1,9 @@
 // --- Ordo Ab Chao Background Canvas Initialization ---
 const CANVAS_ID = "bg-canvas";
-window.addEventListener("load", function () {
+const DESKTOP_QUERY = window.matchMedia(
+  "(min-width: 768px) and (hover: hover) and (pointer: fine)",
+);
+function startEngine() {
   const CANVAS = document.getElementById(CANVAS_ID);
   if (!CANVAS) {
     console.error(`Canvas with id ${CANVAS_ID}not found`);
@@ -35,9 +38,7 @@ window.addEventListener("load", function () {
   window.addEventListener("resize", () => {
     if (initBuffers()) requestStill();
   });
-  const DESKTOP_QUERY =
-    "(min-width: 768px) and (hover: hover) and (pointer: fine)";
-  const isMobile = !window.matchMedia(DESKTOP_QUERY).matches;
+  const isMobile = !DESKTOP_QUERY.matches;
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -606,5 +607,10 @@ window.addEventListener("load", function () {
   } else {
     setTimeout(start, 500);
   }
+}
+// Mobile shows only the logo and links, so the artwork stays off there. It
+// starts if the window later becomes a desktop layout, e.g. when widened.
+window.addEventListener("load", () => {
+  if (DESKTOP_QUERY.matches) startEngine();
+  else DESKTOP_QUERY.addEventListener("change", startEngine, { once: true });
 });
-

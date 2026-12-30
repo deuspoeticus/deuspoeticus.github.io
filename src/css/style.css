@@ -1235,3 +1235,65 @@ body.ui-hidden {
     opacity: 0.6;
   }
 }
+
+/* --- Mobile Card (logo and links only) --- */
+#mobile-card {
+  display: none;
+}
+
+@media not all and (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  body {
+    background: #fff;
+  }
+
+  body > :not(#mobile-card) {
+    display: none !important;
+  }
+
+  body.ui-hidden::after {
+    content: none;
+  }
+
+  #mobile-card {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--spacing-md) var(--spacing-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    text-shadow: none;
+  }
+
+  #mobile-card img {
+    width: min(60vw, 40vh, 20rem);
+    height: auto;
+  }
+
+  #mobile-card ul {
+    list-style: none;
+    text-align: center;
+  }
+
+  #mobile-card a {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: var(--null-pointer);
+    font-size: 1.5625rem; /* 25px, where VT323 is sharpest */
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  #mobile-card a:active {
+    background: var(--null-pointer);
+    color: #fff;
+  }
+}
+
+/* Phones held sideways: links beside the logo, so everything fits. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #mobile-card {
+    flex-direction: row;
+  }
+}

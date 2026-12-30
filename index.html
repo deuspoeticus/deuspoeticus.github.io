@@ -30,12 +30,23 @@ layout: null
         }
     </script>
 
-    <link rel="stylesheet" href="src/css/style.css?v=25">
-    <script src="src/js/canvas-engine.js?v=2" defer></script>
+    <link rel="stylesheet" href="src/css/style.css?v=26">
+    <script src="src/js/canvas-engine.js?v=3" defer></script>
     <script src="src/js/ui-core.js?v=11" defer></script>
 </head>
 
 <body>
+    <!-- Phones and tablets show only this; desktop shows everything else. -->
+    <div id="mobile-card">
+        <img src="./assets/images/logo-light.svg" alt="DEVSPOETICVS" width="200" height="200">
+        <ul>
+            <li><a href="https://x.com/deuspoeticus">twitter</a></li>
+            <li><a href="https://instagram.com/deuspoeticus">instagram</a></li>
+            <li><a href="https://www.youtube.com/@deuspoeticus">youtube</a></li>
+            <li><a href="https://github.com/deuspoeticus">github</a></li>
+        </ul>
+    </div>
+
     <canvas id="bg-canvas"></canvas>
     <div id="pane-container"></div>
 
