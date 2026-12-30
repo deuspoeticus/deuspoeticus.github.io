@@ -120,6 +120,8 @@ window.addEventListener(
 );
 window.addEventListener("keydown", (e) => {
     if (!DESKTOP_MQ.matches) return;
+    // Sliders and text fields use the arrow keys themselves.
+    if (e.target.closest && e.target.closest("input:not([type=checkbox])")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         const scrollContainer = document.querySelector("main");
         if (!scrollContainer) return;
@@ -147,7 +149,7 @@ window.addEventListener("keydown", (e) => {
 
 // --- Smooth Scrolling for Navigation Links ---
 document.addEventListener("DOMContentLoaded", () => {
-    const navLinks = document.querySelectorAll("nav a:not(#toggle-panel)");
+    const navLinks = document.querySelectorAll("nav a");
     navLinks.forEach((link) => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
