@@ -1,25 +1,28 @@
 /* --- Fonts & CSS Variables --- */
 
+/* VT323 has a single weight, so nothing on the site is set bold. */
 @font-face {
-  font-family: "Semiose";
-  src: url("../../assets/fonts/semiose-400.woff2") format("woff2");
+  font-family: "VT323";
+  src: url("../../assets/fonts/vt323-latin-ext-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02FF, U+1E00-1EFF; /* ğ ş İ and other extended Latin */
 }
 
 @font-face {
-  font-family: "Semiose";
-  src: url("../../assets/fonts/semiose-700.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "VT323";
+  src: url("../../assets/fonts/vt323-latin-400.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
 }
 
 :root {
-  --font-heading: "Semiose", Georgia, serif;
-  --font-subheading: "Semiose", Georgia, serif;
-  --font-body: "Semiose", Georgia, serif;
+  --font-heading: "VT323", ui-monospace, monospace;
+  --font-subheading: "VT323", ui-monospace, monospace;
+  --font-body: "VT323", ui-monospace, monospace;
   --null-pointer: #08080A;
   --clinical-white: #F2F2F7;
   --color-bg: var(--clinical-white);
@@ -28,10 +31,13 @@
   --border-glass: var(--null-pointer);
   --glass-bg: rgba(8, 8, 10, 0.08);
   --glass-blur: 1rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.5rem;
-  --text-hero: min(4rem, 13vw); /* keeps "PORTFOLIO" on one line on narrow phones */
+  /* Fixed steps, not fluid sizes: VT323's dots are 0.04em wide, so it is
+     sharpest at multiples of 25px, and letters land on whole pixels at
+     multiples of 2.5px. Values below assume 1rem = 16px. */
+  --text-sm: 1.09375rem;  /* 17.5px */
+  --text-base: 1.25rem;   /* 20px */
+  --text-lg: 1.5625rem;   /* 25px */
+  --text-hero: 4.6875rem; /* 75px */
   --spacing-sm: 1rem;
   --spacing-md: 2rem;
   --spacing-lg: 3rem;
@@ -62,10 +68,10 @@ html.dark-mode {
        Each size is the smaller of a width-based value (large screens) and a
        --u value (laptops), so short screens scale down and still fit. */
     --u: min(1vw, 2vh);
-    --text-sm: clamp(0.75rem, min(0.4vw + 0.4rem, 0.61 * var(--u) + 0.16rem), 1.5rem);
-    --text-base: clamp(0.875rem, min(0.6vw + 0.5rem, 0.85 * var(--u) + 0.2rem), 2rem);
-    --text-lg: clamp(1.25rem, min(1.5vw + 0.75rem, 2.2 * var(--u)), 4rem);
-    --text-hero: clamp(3rem, min(6.5vw, 9 * var(--u) - 3rem), 16rem);
+    --text-sm: 0.9375rem;   /* 15px */
+    --text-base: 1.09375rem; /* 17.5px */
+    --text-lg: 1.875rem;    /* 30px */
+    --text-hero: 4.6875rem; /* 75px */
     --spacing-sm: clamp(0.375rem, min(0.5vw + 0.25rem, var(--u) - 0.3rem), 1.5rem);
     --spacing-md: clamp(1.25rem, min(2vw + 1rem, 3.6 * var(--u) - 0.8rem), 4rem);
     --spacing-lg: clamp(2rem, 3vw + 1rem, 6rem);
@@ -73,6 +79,34 @@ html.dark-mode {
     --panel-w: clamp(22rem, 26.5vw, 60rem);
     /* Room left of the settings panel and nav. */
     --content-w: calc(100vw - var(--panel-w) - 3 * var(--spacing-md));
+  }
+}
+
+/* Larger text steps, taken only when both width and height have room. */
+@media (min-width: 1400px) and (min-height: 780px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --text-sm: 1.09375rem; /* 17.5px */
+    --text-base: 1.25rem;  /* 20px */
+    --text-lg: 2.34375rem; /* 37.5px */
+    --text-hero: 6.25rem;  /* 100px */
+  }
+}
+
+@media (min-width: 1800px) and (min-height: 920px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --text-sm: 1.25rem;    /* 20px */
+    --text-base: 1.5625rem; /* 25px */
+    --text-lg: 3.125rem;   /* 50px */
+    --text-hero: 9.375rem; /* 150px */
+  }
+}
+
+@media (min-width: 2500px) and (min-height: 1300px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --text-sm: 1.5625rem;   /* 25px */
+    --text-base: 1.875rem;  /* 30px */
+    --text-lg: 3.90625rem;  /* 62.5px */
+    --text-hero: 12.5rem;   /* 200px */
   }
 }
 
@@ -100,7 +134,7 @@ body {
   font-family: var(--font-body);
   font-weight: 400;
   letter-spacing: var(--tracking-normal);
-  line-height: 1.6;
+  line-height: 1.4;
   min-height: 100%;
   width: 100%;
   overflow-x: hidden;
@@ -109,7 +143,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-kerning: normal;
-  font-variant-numeric: lining-nums; /* full-height digits; the font defaults to old-style ones */
+  font-variant-ligatures: none; /* keeps "fi" and "fl" two characters wide */
   position: relative;
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -136,7 +170,7 @@ h1 {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   will-change: transform;
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: var(--tracking-display);
   font-size: var(--text-hero);
@@ -189,14 +223,14 @@ h1 {
 
 /* Site title: same corner as the other pages' titles, laid over the logo
    without moving it. It comes after the logo in the page so it paints on
-   top; h1 sets the difference blending. It is 9em wide, so it shrinks where
+   top; h1 sets the difference blending. It is 4.8em wide, so it shrinks where
    needed to stay on one line. */
 #home h1 {
   position: absolute;
   top: calc(var(--nav-h) + var(--spacing-sm));
   left: var(--spacing-sm);
   margin: 0;
-  font-size: min(var(--text-hero), (100vw - 2 * var(--spacing-sm)) / 9.1);
+  font-size: min(var(--text-hero), (100vw - 2 * var(--spacing-sm)) / 4.85);
   white-space: nowrap;
 }
 
@@ -223,7 +257,7 @@ h1 {
 h2 {
   font-family: var(--font-subheading);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 400;
   text-transform: lowercase;
   color: var(--color-text);
   margin-top: var(--spacing-sm);
@@ -386,8 +420,7 @@ nav a {
   color: var(--color-bg);
   mix-blend-mode: normal;
   font-family: var(--font-body);
-  font-size: min(var(--text-base), 4.4vw); /* keeps all links visible on narrow phones */
-  font-weight: 700;
+  font-size: min(var(--text-sm), 4.6875vw); /* keeps all links visible on narrow phones */
   letter-spacing: 0;
   text-shadow: none;
   text-transform: lowercase;
@@ -556,7 +589,6 @@ nav a:hover {
 
 .term-name {
   font-size: var(--text-base);
-  font-weight: 700;
 }
 
 .term-id,
@@ -828,7 +860,6 @@ body.panel-hidden .custom-panel {
   display: flex;
   justify-content: space-between;
   font-size: var(--text-sm);
-  font-weight: 700;
   line-height: 1.4;
   padding-bottom: var(--panel-gap);
   border-bottom: 1px solid var(--border-glass);
@@ -862,7 +893,6 @@ body.panel-hidden .custom-panel {
 
 .panel-label {
   font-size: var(--text-sm);
-  font-weight: 700;
   white-space: nowrap;
   text-align: left;
   text-transform: lowercase;
@@ -873,7 +903,6 @@ body.panel-hidden .custom-panel {
 
 .panel-value {
   font-size: var(--text-sm);
-  font-weight: 700;
   white-space: nowrap;
   text-align: right;
   width: 100%;
@@ -984,13 +1013,14 @@ input[type="checkbox"]:checked::before {
 }
 
 /* --- Action Button (randomize, in the toggle row) --- */
-/* Same height and border as the toggle squares above (which render at
-   1rem: the input[type="checkbox"] rule wins over .toggle-btn-desktop). */
+/* At least as tall as the toggle squares above (which render at 1rem: the
+   input[type="checkbox"] rule wins over .toggle-btn-desktop), and taller
+   where the text needs it. */
 .panel-btn {
   -webkit-appearance: none;
   appearance: none;
-  height: 1rem;
-  padding: 0 0.5em;
+  height: max(1rem, 1.3em);
+  padding: 0 0.5em 0.15em; /* VT323 sits low in its line */
   margin: 0;
   border: 1px solid var(--color-text);
   border-radius: 0;
@@ -998,7 +1028,6 @@ input[type="checkbox"]:checked::before {
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-weight: 700;
   line-height: 1;
   text-transform: lowercase;
   text-shadow: none;
