@@ -4,10 +4,10 @@ sections:
       - poetry
       - generative art
       - ai/ml
-      - linguistics
       - semiotics
+      - linguistics
       - web3
-      - game development
+      - game dev
       - typography
       - hiphop
       - foosball
@@ -16,6 +16,7 @@ sections:
       - js
       - glsl
       - python
+      - rust
       - p5.js
       - three.js
       - matter.js
