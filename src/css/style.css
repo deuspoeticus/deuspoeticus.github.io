@@ -284,7 +284,7 @@ h2 {
 }
 
 h2::before {
-  content: "\2205"; /* ∅ */
+  content: "{"; /* ∅ */
   margin-right: 0.25rem;
 }
 
@@ -481,7 +481,7 @@ nav a:hover {
   }
 
   nav a::before {
-    content: ";";
+    content: "\2205";
     margin-right: 0.25rem;
   }
 
@@ -504,7 +504,7 @@ nav a:hover {
 }
 
 .contact-list li::before {
-  content: "{";
+  content: "¬";
   margin-right: 0.25rem;
 }
 
