@@ -1,56 +1,18 @@
-# Each group is a title and its items, shown in this order.
-# Item fields (only year, name and place are shown until the row is opened):
-#   year, name, place   the closed row; keep them short
-#   description         optional, two sentences at most
-#   links               optional list of { label, url }
-# A row without a description or links is shown as a plain line.
-- title: translations
-  items:
-    - year: 2025
-      name: "hematom : adventures of man, corpse and me"
-      place: Suhan Lalettayin
-      description: Artist's book in verse, translated into English with Esen Arıkan. Turkish-English bilingual, Knownas Collective & Danshol Press.
-    - year: 2021
-      name: Bach
-      place: Paule du Bouchet
-      description: Children's book, translated from French into Turkish. Yeni İnsan.
-    - year: 2021
-      name: Mozart
-      place: Yann Walcker
-      description: Children's book, translated from French into Turkish. Yeni İnsan.
-    - year: 2021
-      name: Deliler Balosu
-      place: Victoria Mas
-      description: Novel, translated from French into Turkish. Original title Le Bal des folles, FOL Kitap.
-    - year: 2020
-      name: Vivaldi
-      place: Olivier Baumont
-      description: Children's book, translated from French into Turkish. Yeni İnsan.
-
-- title: engagements
-  items:
-    - year: 2025
-      name: Guest Editor
-      place: Buzdokuz
-      description: Conceptualized and directed special issue 25 on generative art and algorithmic aesthetics, at their intersections with poetry and literary criticism.
-    - year: 2023
-      name: Official Delegate
-      place: FOCUS Traduction
-      description: Represented Turkey in Paris and Gif-sur-Yvette as an emerging translator, by invitation of Institut français de Turquie, alongside Turkish translator Ebru Erbaş.
-    - year: 2022
-      name: Guest Speaker
-      place: Institut français de Turquie
-      description: Participated in a roundtable (moderated by Yiğit Bener) on the novel "Le Bal des folles" as its translator to Turkish, alongside author Victoria Mas.
-
+# Each group is a title and its items, shown in this order as plain text:
+# name on the first line, optional details on the second.
 - title: education
   items:
-    - year: 2026–28
-      name: M.Sc. in Cognitive Science
-      place: Sorbonne & Paris Cité
-      description: cog-SUP, Computational Linguistics & AI. Sorbonne Université & Université Paris Cité.
-    - year: 2022–25
-      name: M.A. in French Language and Literature
-      place: Université Galatasaray
-    - year: 2016–22
-      name: B.A. in Comparative Linguistics and Applied Foreign Languages
-      place: Université Galatasaray
+    - name: M.Sc. in Cognitive Science (cog-SUP), Computational Linguistics & AI
+      details: Sorbonne Université & Université Paris Cité, 2026 - 2028
+    - name: M.A. in French Language and Literature
+      details: Université Galatasaray, 2022 - 2025
+    - name: B.A. in Comparative Linguistics and Applied Foreign Languages
+      details: Université Galatasaray, 2016 - 2022
+
+- title: translations
+  items:
+    - name: "hematom: adventures of man, corpse and me, Suhan Lalettayin [tr > en], Knownas Collective, 2025"
+    - name: Bach, Paule du Bouchet [fr > tr], Yeni İnsan, 2021
+    - name: Mozart, Yann Walcker [fr > tr], Yeni İnsan, 2021
+    - name: Deliler Balosu (Le Bal des folles), Victoria Mas [fr > tr], FOL Kitap, 2021
+    - name: Vivaldi, Olivier Baumont [fr > tr], Yeni İnsan, 2020
