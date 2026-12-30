@@ -1200,7 +1200,8 @@ body.ui-hidden {
 }
 
 /* --- Vitae Index --- */
-/* One line per entry; rows with more to say are <details> and open on click. */
+/* One line per entry; rows with more to say are <details> and open on click,
+   one at a time (they share a name attribute). */
 .vitae-list {
   --vitae-cols: 1ch 7ch minmax(0, 1fr);
   list-style: none;
@@ -1273,8 +1274,24 @@ summary.vitae-row:focus-visible {
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  #vitae .section-content {
+    width: var(--content-w);
+  }
+
+  /* Title beside its rows, so all groups plus one open row fit the screen. */
+  .vitae-group {
+    display: grid;
+    grid-template-columns: calc(8 * var(--text-lg)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .vitae-group .subsection-title {
+    margin: 0;
+    line-height: 1.2;
+  }
+
   .vitae-list {
-    --vitae-cols: 1ch 7ch minmax(0, 1.6fr) minmax(0, 1fr);
+    --vitae-cols: 1ch 7ch minmax(0, 1fr) 28ch;
   }
 
   .vitae-row {

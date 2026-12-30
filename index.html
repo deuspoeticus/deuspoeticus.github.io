@@ -30,7 +30,7 @@ layout: null
         }
     </script>
 
-    <link rel="stylesheet" href="src/css/style.css?v=17">
+    <link rel="stylesheet" href="src/css/style.css?v=18">
     <script src="src/js/canvas-engine.js" defer></script>
     <script src="src/js/ui-core.js?v=8" defer></script>
 </head>
@@ -92,12 +92,13 @@ layout: null
                 <p>complete CV available upon request</p>
 
                 {% for group in site.data.vitae %}
+                <div class="vitae-group">
                 <h2 class="subsection-title">{{ group.title }}</h2>
                 <ul class="vitae-list">
                     {% for item in group.items %}
                     <li>
                         {% if item.description or item.links %}
-                        <details>
+                        <details name="vitae">
                             <summary class="vitae-row">
                                 <span class="vitae-year">{{ item.year }}</span>
                                 <span class="vitae-name">{{ item.name }}</span>
@@ -120,6 +121,7 @@ layout: null
                     </li>
                     {% endfor %}
                 </ul>
+                </div>
                 {% endfor %}
             </div>
         </section>

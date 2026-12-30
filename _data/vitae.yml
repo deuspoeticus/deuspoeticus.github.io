@@ -6,9 +6,26 @@
 # A row without a description or links is shown as a plain line.
 - title: translations
   items:
-    - name: Le Bal des folles
+    - year: 2025
+      name: "hematom : adventures of man, corpse and me"
+      place: Suhan Lalettayin
+      description: Artist's book in verse, translated into English with Esen Arıkan. Turkish-English bilingual, Knownas Collective & Danshol Press.
+    - year: 2021
+      name: Bach
+      place: Paule du Bouchet
+      description: Children's book, translated from French into Turkish. Yeni İnsan.
+    - year: 2021
+      name: Mozart
+      place: Yann Walcker
+      description: Children's book, translated from French into Turkish. Yeni İnsan.
+    - year: 2021
+      name: Deliler Balosu
       place: Victoria Mas
-      description: Novel, translated from French to Turkish.
+      description: Novel, translated from French into Turkish. Original title Le Bal des folles, FOL Kitap.
+    - year: 2020
+      name: Vivaldi
+      place: Olivier Baumont
+      description: Children's book, translated from French into Turkish. Yeni İnsan.
 
 - title: engagements
   items:
