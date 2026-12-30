@@ -514,14 +514,20 @@ nav a:hover {
 }
 
 #bio .contact-list li {
-  background: var(--glass-bg);
-  border: 1px solid var(--border-glass);
+  background: #000;
+  color: #fff;
+  text-shadow: none;
   padding: 0.25rem 0.5rem;
   margin-bottom: 0;
   font-size: var(--text-base);
   white-space: wrap;
   text-align: center;
   line-height: 1.2;
+}
+
+html.dark-mode #bio .contact-list li {
+  background: #fff;
+  color: #000;
 }
 
 #bio .contact-list li::before {
